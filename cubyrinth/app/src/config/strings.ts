@@ -9,7 +9,7 @@ export const STRINGS = {
   size,
 
   balls: { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' },
-  materials: { violet: 'Amethyst', neon: 'Neon Grid' },
+  materials: { violet: 'Poolside', neon: 'Neon Nights' },
   stages: [
     { name: 'First Rolls', introduces: 'Rolling and gates' },
     { name: 'Dead Ends', introduces: 'Dead ends · silver ball' },

@@ -38,7 +38,7 @@ export class Minimap {
       const [cx, cy] = NET[f];
       const x = cx * s + 1;
       const y = cy * s + 1;
-      ctx.fillStyle = f === face ? '#06ffff' : visited.has(f) ? 'rgba(146,89,254,0.85)' : 'rgba(255,255,255,0.1)';
+      ctx.fillStyle = f === face ? '#ffd25e' : visited.has(f) ? 'rgba(255,79,163,0.85)' : 'rgba(255,255,255,0.14)';
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -46,7 +46,7 @@ export class Minimap {
       ctx.fill();
       ctx.stroke();
       if (f === finishFace) {
-        ctx.fillStyle = f === face ? '#1b043b' : '#ffc93c';
+        ctx.fillStyle = f === face ? '#2a0f45' : '#ffd25e';
         ctx.beginPath();
         ctx.arc(x + s / 2 - 1, y + s / 2 - 1, 4, 0, Math.PI * 2);
         ctx.fill();

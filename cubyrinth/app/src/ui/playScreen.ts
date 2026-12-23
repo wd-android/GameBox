@@ -12,6 +12,7 @@ import { Autopilot } from '../game/autopilot';
 import type { InProgress, PlayKind } from '../state/save';
 import type { App, Screen } from './app';
 import { h, ICONS, iconButton } from './dom';
+import { moveBackdrop } from './backdrop';
 import { Minimap } from './minimap';
 import { showResult } from './resultSheet';
 import { openPause } from './pauseSheet';
@@ -132,7 +133,7 @@ export class PlayScreen implements Screen {
     }
     if (this.sim.state === 'READY') {
       const text = this.sim.mode === 'step' ? S.play.hintStep : S.play.hintTilt;
-      this.hint = h('div', { class: 'hint' }, h('div', { class: 'hint-hand' }, '👆'), text, h('small', {}, S.play.hintGoal));
+      this.hint = h('div', { class: 'hint' }, h('div', { class: 'hint-hand', html: ICONS.hand }), text, h('small', {}, S.play.hintGoal));
       el.append(this.hint);
     }
     return el;
@@ -171,6 +172,8 @@ export class PlayScreen implements Screen {
       this.view.render(this.sim, 1, dtMs / 1000, k);
       if (k >= 1 && !this.resultShown) this.showResult();
     } else this.view.render(this.sim, alpha, dtMs / 1000);
+
+    if (!this.view.reducedMotion) moveBackdrop(this.sim.t.x, this.sim.t.y);
 
     sound.setRolling(this.sim.state === 'ROLLING' ? this.sim.speed : 0, this.sim.ball.vMax);
     this.timerEl.textContent = formatTime(this.sim.seconds);

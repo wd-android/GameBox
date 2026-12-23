@@ -4,13 +4,13 @@
   "start_url": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1b043b",
-  "theme_color": "#1b043b",
+  "background_color": "#2b1466",
+  "theme_color": "#2b1466",
   "icons": [
     {
-      "src": "icon.svg",
-      "type": "image/svg+xml",
-      "sizes": "any",
+      "src": "icon.png",
+      "type": "image/png",
+      "sizes": "512x512",
       "purpose": "any"
     }
   ]

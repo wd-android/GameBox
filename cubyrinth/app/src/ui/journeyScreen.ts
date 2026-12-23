@@ -24,7 +24,7 @@ export class JourneyScreen implements Screen {
         const cell = h(
           'button',
           { class: `level-cell${open ? '' : ' locked'}${l.id === unlocked && !m.length ? ' current' : ''}`, 'aria-label': S.journey.levelLabel(l.id, open) },
-          h('span', { class: 'n' }, open ? String(l.id) : '🔒'),
+          open ? h('span', { class: 'n' }, String(l.id)) : h('span', { class: 'n sign', html: ICONS.lock }),
           h('span', { class: 'mini-stars' }, '★'.repeat(stars) + '☆'.repeat(m.length && stars < 3 ? 3 - stars : 0)),
           h('span', { class: 'medals' }, ...m.map((k) => h('span', { class: `ball-dot tiny ${k}` }))),
         );

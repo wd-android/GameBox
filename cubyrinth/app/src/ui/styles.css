@@ -1,23 +1,25 @@
 /*
- * Cubyrinth UI – styled after the supplied "Battle Game Apps UI Kit" Figma file:
- * deep violet backgrounds with blurred glow ellipses, purple gradient cards
- * (20–30 px corners), glowing cyan pill buttons, Readex Pro type.
+ * Cubyrinth UI: dark glass over a beach-city sunset, with buttons lit from orange to pink and
+ * Readex Pro type. The pictures come from cubyrinth/art.
  */
 :root {
-  --bg: #1b043b;
-  --bg-deep: #120228;
-  --card-top: #5b33a0;
-  --card-bottom: #270951;
-  --violet: #9259fe;
-  --violet-deep: #482585;
-  --accent: #06ffff;
+  --bg: #2b1466;
+  --bg-deep: #170836;
+  --card-top: #5a1f86;
+  --card-bottom: #240c52;
+  --violet: #b43cff;
+  --violet-deep: #5a1f86;
+  --accent: #ffd25e;
+  --pink: #ff4fa3;
+  --coral: #ff7a4d;
+  --ink: #2a0f45;
   --text: #ffffff;
-  --text-dim: #d0c8df;
-  --gold: #f6921e;
+  --text-dim: #ecd2ee;
+  --gold: #ffd25e;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --glow: rgba(146, 89, 254, 0.35);
-  --backdrop: linear-gradient(180deg, #2a0b5a 0%, #1b043b 100%);
+  --glow: rgba(255, 79, 163, 0.35);
+  --backdrop: linear-gradient(180deg, #5a1f86 0%, #240c52 100%);
   --label: #ffffff;
 }
 
@@ -48,28 +50,12 @@ body {
   overflow: hidden;
   z-index: 0;
 }
-#bg::before,
-#bg::after {
-  content: '';
+/* Sky, city and palms: a little larger than the screen, so that they can slide (backdrop.ts) */
+#bg > div {
   position: absolute;
-  border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.55;
-}
-#bg::before {
-  width: 70vw;
-  height: 70vw;
-  left: -25vw;
-  top: -10vw;
-  background: var(--violet);
-}
-#bg::after {
-  width: 55vw;
-  height: 55vw;
-  right: -25vw;
-  bottom: 8vh;
-  background: #1f5fd0;
-  opacity: 0.35;
+  inset: -20px -38px;
+  background: center bottom / cover no-repeat;
+  will-change: transform;
 }
 
 #stage {
@@ -128,7 +114,7 @@ h3 {
   font-size: 30px;
   font-style: italic;
   letter-spacing: 0.5px;
-  text-shadow: 0 0 18px rgba(146, 89, 254, 0.8);
+  text-shadow: 0 0 18px rgba(255, 79, 163, 0.8);
 }
 .subtitle {
   color: var(--text-dim);
@@ -152,7 +138,7 @@ h3 {
   height: 36px;
   padding: 0 14px;
   border-radius: 127px;
-  background: rgba(27, 4, 59, 0.6);
+  background: rgba(35, 10, 72, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 15px;
   font-weight: 500;
@@ -194,7 +180,7 @@ button {
 .btn.primary {
   background: var(--accent);
   color: var(--bg);
-  box-shadow: 0 0 21px rgba(6, 255, 255, 0.75);
+  box-shadow: 0 0 21px rgba(255, 210, 94, 0.75);
 }
 .btn.secondary {
   background: linear-gradient(180deg, var(--card-top), var(--card-bottom));
@@ -218,7 +204,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(27, 4, 59, 0.55);
+  background: rgba(35, 10, 72, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.2);
   font-size: 20px;
   backdrop-filter: blur(8px);
@@ -251,7 +237,7 @@ button {
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(10, 2, 24, 0.72);
+  background: rgba(28, 8, 60, 0.62);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   display: flex;
@@ -309,7 +295,7 @@ button {
 }
 .toggle.on {
   background: var(--accent);
-  box-shadow: 0 0 12px rgba(6, 255, 255, 0.6);
+  box-shadow: 0 0 12px rgba(255, 210, 94, 0.6);
 }
 .toggle.on::after {
   transform: translateX(24px);
@@ -376,7 +362,7 @@ button {
   font-size: 48px;
   font-weight: 700;
   font-style: italic;
-  text-shadow: 0 0 20px rgba(6, 255, 255, 0.6);
+  text-shadow: 0 0 20px rgba(255, 210, 94, 0.6);
 }
 .stars {
   display: flex;
@@ -389,7 +375,7 @@ button {
   transition: color 0.2s, transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1), text-shadow 0.2s;
 }
 .star.lit {
-  color: #ffd166;
+  color: #ffd25e;
   transform: scale(1.18);
   text-shadow: 0 0 18px rgba(255, 209, 102, 0.9);
 }
@@ -506,7 +492,7 @@ button {
   background: var(--accent);
   color: var(--bg);
   font-weight: 700;
-  box-shadow: 0 0 21px rgba(6, 255, 255, 0.75);
+  box-shadow: 0 0 21px rgba(255, 210, 94, 0.75);
   animation: fadeIn 0.3s both;
   pointer-events: none;
   white-space: nowrap;
@@ -568,15 +554,15 @@ button {
 }
 .tilt-ring {
   border-radius: 50%;
-  border: 2px solid rgba(6, 255, 255, 0.35);
-  background: radial-gradient(circle, rgba(6, 255, 255, 0.08), transparent 70%);
+  border: 2px solid rgba(255, 210, 94, 0.35);
+  background: radial-gradient(circle, rgba(255, 210, 94, 0.08), transparent 70%);
 }
 .tilt-dot {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(6, 255, 255, 0.85);
-  box-shadow: 0 0 16px rgba(6, 255, 255, 0.9);
+  background: rgba(255, 210, 94, 0.85);
+  box-shadow: 0 0 16px rgba(255, 210, 94, 0.9);
 }
 .hint {
   position: absolute;
@@ -587,8 +573,8 @@ button {
   text-align: center;
   padding: 16px 18px;
   border-radius: 24px;
-  background: rgba(27, 4, 59, 0.78);
-  border: 1px solid rgba(6, 255, 255, 0.45);
+  background: rgba(35, 10, 72, 0.78);
+  border: 1px solid rgba(255, 210, 94, 0.45);
   font-size: 16px;
   font-weight: 500;
   pointer-events: none;
@@ -619,7 +605,7 @@ button {
   top: calc(var(--safe-top) + 70px);
   padding: 6px;
   border-radius: 14px;
-  background: rgba(27, 4, 59, 0.55);
+  background: rgba(35, 10, 72, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
 .minimap canvas {
@@ -655,7 +641,7 @@ button {
   text-align: center;
 }
 .hero-cube {
-  filter: drop-shadow(0 0 26px rgba(146, 89, 254, 0.8));
+  filter: drop-shadow(0 0 26px rgba(255, 79, 163, 0.8));
   animation: float 4s ease-in-out infinite;
 }
 @keyframes float {
@@ -700,7 +686,7 @@ button {
 }
 .tile.glow {
   border-color: var(--accent);
-  box-shadow: 0 0 14px rgba(6, 255, 255, 0.45);
+  box-shadow: 0 0 14px rgba(255, 210, 94, 0.45);
 }
 .stats {
   display: flex;
@@ -747,7 +733,7 @@ button {
 }
 .choice.selected {
   border-color: var(--accent);
-  box-shadow: 0 0 12px rgba(6, 255, 255, 0.4);
+  box-shadow: 0 0 12px rgba(255, 210, 94, 0.4);
 }
 .choice.locked {
   opacity: 0.45;
@@ -836,7 +822,7 @@ button {
 }
 .level-cell .mini-stars {
   font-size: 9px;
-  color: #ffd166;
+  color: #ffd25e;
   height: 11px;
   letter-spacing: -1px;
 }
@@ -850,8 +836,105 @@ button {
 }
 .level-cell.current {
   border-color: var(--accent);
-  box-shadow: 0 0 12px rgba(6, 255, 255, 0.5);
+  box-shadow: 0 0 12px rgba(255, 210, 94, 0.5);
 }
 .home-actions .tile:last-child:nth-child(even) {
   grid-column: 1 / -1;
+}
+
+/* ── Sunset ─────────────────────────────── */
+.title {
+  text-shadow: 0 2px 0 var(--ink), 0 4px 22px rgba(255, 79, 163, 0.65);
+}
+.hero-title {
+  font-size: 54px;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  padding: 0 10px 4px;
+  background: linear-gradient(180deg, #fff8dc 8%, #ffcb6e 46%, #ff5fa0 60%, #b93cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(1.5px 0 0 var(--ink)) drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink)) drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 6px 18px rgba(42, 15, 69, 0.7));
+}
+.hero .subtitle {
+  color: #fff;
+  font-weight: 500;
+  text-shadow: 0 1px 8px var(--ink), 0 1px 2px var(--ink);
+}
+.hero-cube {
+  width: min(88vw, 42vh);
+  margin: -10px 0 -18px;
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 26px 26px rgba(42, 15, 69, 0.55));
+}
+.card,
+.tile {
+  background: linear-gradient(165deg, rgba(122, 38, 140, 0.9), rgba(44, 14, 92, 0.95));
+  border: 0;
+  box-shadow: inset 0 1.5px 0 rgba(255, 200, 150, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 14px 30px rgba(28, 8, 60, 0.45);
+}
+.tile {
+  border-radius: 18px;
+}
+.tile.glow {
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 22px rgba(255, 210, 94, 0.45);
+}
+.chip,
+.icon-btn,
+.minimap,
+.hint {
+  background: rgba(42, 12, 80, 0.78);
+  border: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 200, 150, 0.5), 0 6px 16px rgba(28, 8, 60, 0.35);
+}
+.btn.primary,
+.toast {
+  background: linear-gradient(180deg, #ffd873 0%, #ff8a4d 48%, #ff3f94 100%);
+  color: #2a0838;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.65), inset 0 -4px 0 rgba(120, 10, 90, 0.35), 0 10px 28px rgba(255, 63, 148, 0.55);
+}
+.btn.secondary {
+  background: linear-gradient(180deg, #8a34b0, #4a1a86);
+  border: 0;
+  box-shadow: inset 0 1.5px 0 rgba(255, 210, 230, 0.6), inset 0 -4px 0 rgba(20, 4, 50, 0.4), 0 8px 18px rgba(28, 8, 60, 0.4);
+}
+.big-number {
+  text-shadow: 0 2px 0 var(--ink), 0 0 24px rgba(255, 79, 163, 0.7);
+}
+.stage-card .bar > div {
+  background: linear-gradient(90deg, #ffd25e, #ff4fa3);
+  box-shadow: none;
+}
+.sign {
+  display: inline-flex;
+}
+.sign svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.flame {
+  color: #ff8a4d;
+}
+.star-sign {
+  color: var(--accent);
+}
+.hint-hand svg {
+  width: 38px;
+  height: 38px;
+  fill: var(--accent);
+}
+.ball-dot.step {
+  background: radial-gradient(circle at 35% 30%, #fff0f8, #ff4fa3 60%, #7a1660);
+}
+/* A darker middle distance behind the cube while playing, so that nothing competes with it */
+.playing #bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* First its shadow on the water */
+  background: radial-gradient(38% 3.2% at 50% 75.5%, rgba(20, 4, 50, 0.75), rgba(20, 4, 50, 0) 100%), radial-gradient(75% 42% at 50% 44%, rgba(42, 15, 69, 0.55), rgba(42, 15, 69, 0) 100%), linear-gradient(180deg, rgba(42, 15, 69, 0.45), rgba(42, 15, 69, 0) 22%);
 }

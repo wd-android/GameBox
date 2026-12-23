@@ -99,5 +99,7 @@ export const TUNING = {
 
   // ── Look ───────────────────────────────────────────────────
   TRAIL_POINTS: 48,
-  CAMERA_ANGLE_DEG: 20,
+  /** A little lower than the spec's 20°, with a wider lens: more of the walls' sides show, so the maze reads as deep. */
+  CAMERA_ANGLE_DEG: 27,
+  CAMERA_FOV_DEG: 46,
 } as const;

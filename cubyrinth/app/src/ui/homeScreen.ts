@@ -11,6 +11,7 @@ import type { App, Screen } from './app';
 import { h, ICONS, iconButton, toast } from './dom';
 import { openSettings } from './settingsSheet';
 import { formatTime } from './playScreen';
+import { artUrl } from './backdrop';
 
 function coinIcon(): string {
   return '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#ffc93c"/><circle cx="10" cy="10" r="5.5" fill="none" stroke="#c98a10" stroke-width="1.6"/></svg>';
@@ -33,13 +34,13 @@ export class HomeScreen implements Screen {
       'div',
       { class: 'topbar' },
       h('div', { class: 'chip', 'aria-label': S.home.coinsLabel(save.coins) }, h('span', { html: coinIcon() }), String(save.coins)),
-      h('div', { class: 'chip', 'aria-label': S.home.starsLabel }, '★', String(totalStars(save))),
-      h('div', { class: 'chip', 'aria-label': S.home.streakLabel }, '🔥', String(streak)),
+      h('div', { class: 'chip', 'aria-label': S.home.starsLabel }, h('span', { class: 'sign star-sign' }, '★'), String(totalStars(save))),
+      h('div', { class: 'chip', 'aria-label': S.home.streakLabel }, h('span', { class: 'sign flame', html: ICONS.flame }), String(streak)),
       h('div', { class: 'spacer' }),
       iconButton(ICONS.gear, S.common.settings, () => openSettings(app, () => app.goHome())),
     );
 
-    const hero = h('div', { class: 'hero' }, h('div', { class: 'hero-cube', html: cubeArt() }), h('h1', { class: 'title hero-title' }, APP.DISPLAY_NAME), h('div', { class: 'subtitle' }, S.home.tagline));
+    const hero = h('div', { class: 'hero' }, h('div', { class: 'hero-cube', style: `background-image:url(${artUrl(save.material === 'neon' ? 'hero-night' : 'hero')})` }), h('h1', { class: 'title hero-title' }, APP.DISPLAY_NAME), h('div', { class: 'subtitle' }, S.home.tagline));
 
     const next = highestUnlocked(save);
     const p = save.inProgress;
@@ -126,7 +127,7 @@ export class HomeScreen implements Screen {
       const btn = h(
         'button',
         { class: `choice${save.material === id ? ' selected' : ''}` },
-        h('span', { class: 'swatch-sq', style: `background:${m.swatch}` }),
+        h('span', { class: 'swatch-sq', style: `background:linear-gradient(160deg,${m.floor[0]},${m.floor[1]} 60%,${m.neonRim} 61%)` }),
         h('span', { class: 'choice-text' }, h('b', {}, m.name), h('small', {}, owned ? (save.material === id ? S.materialSheet.inUse : S.materialSheet.owned) : S.materialSheet.price(m.price))),
       );
       btn.addEventListener('click', () => {
@@ -186,15 +187,4 @@ export class HomeScreen implements Screen {
   destroy(): void {
     this.el.remove();
   }
-}
-
-function cubeArt(): string {
-  return `<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
-  <defs><linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9259fe"/><stop offset="1" stop-color="#5b33a0"/></linearGradient>
-  <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#482585"/><stop offset="1" stop-color="#270951"/></linearGradient>
-  <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b33a0"/><stop offset="1" stop-color="#1b043b"/></linearGradient></defs>
-  <path d="M60 10 104 34 60 58 16 34Z" fill="url(#t)"/><path d="M16 34 60 58v52L16 86Z" fill="url(#l)"/><path d="M104 34 60 58v52l44-24Z" fill="url(#r)"/>
-  <path d="M38 22 82 46M27 28l44 24M49 16l22 12M60 22 38 34m33-6L49 40" stroke="#f1ecff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".9"/>
-  <path d="M16 52l22 12M38 64v22M60 76 82 64v22M82 64l22-12" stroke="#f1ecff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".7"/>
-  <circle cx="66" cy="36" r="5" fill="#ffc93c"/><path d="M93 40 104 34" stroke="#06ffff" stroke-width="4" stroke-linecap="round"/></svg>`;
 }

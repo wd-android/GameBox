@@ -7,6 +7,7 @@ import { parseCubeCode } from '../maze/generator';
 import { PlayScreen, type PlayConfig } from './playScreen';
 import { HomeScreen } from './homeScreen';
 import { JourneyScreen } from './journeyScreen';
+import { moveBackdrop, setBackdrop } from './backdrop';
 
 export interface Screen {
   el: HTMLElement;
@@ -40,6 +41,9 @@ export class App {
     this.current?.destroy();
     this.ui.querySelectorAll('.overlay').forEach((o) => o.remove());
     this.current = screen;
+    setBackdrop(this.save.material);
+    if (!(screen instanceof PlayScreen)) moveBackdrop(0, 0);
+    document.body.classList.toggle('playing', screen instanceof PlayScreen);
     this.ui.append(screen.el);
   }
 

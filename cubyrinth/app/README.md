@@ -2,9 +2,10 @@
 
 A 3D cube-maze rolling game for iOS and Android, built from
 [`../build-specification.md`](../build-specification.md) and the guidance in
-[`../../mobile-game-report.md`](../../mobile-game-report.md). The UI follows the
-supplied *Battle Game Apps UI Kit* Figma file: deep violet backgrounds,
-purple gradient cards, glowing cyan pill buttons and Readex Pro type.
+[`../../mobile-game-report.md`](../../mobile-game-report.md). The look is a
+beach city at sunset (or, with the second cube material, on a neon night): low
+sun, long shadows and a tiled, bevelled cube. The backdrops are painted in code
+under [`../art`](../art/README.md); the cube is lit live. Type is Readex Pro.
 
 Touch anywhere and drag to tilt the cube. Roll the ball through the maze on
 each face. Glowing gates roll the cube over to the next face automatically.
@@ -66,7 +67,7 @@ src/
   input/     thumb tilt and step swipes
   audio/     synthesised sound and haptics
   state/     save data and settings
-  ui/        screens and overlays (styles follow the Figma kit)
+  ui/        screens and overlays (styles.css; backdrop.ts slides the scenery)
 tools/       print-cube, calibrate (→ calibration.json), select-levels (→ src/game/levels.json)
 tests/
 ```
@@ -102,7 +103,7 @@ tests/
    and a dead-end face has no other way out.
 4. **Coins.** Each ball's first medal on a level pays 10 coins, and each new
    star pays 10. The Daily Cube pays 30 coins the first time each day.
-   The second cube material, Neon Grid, costs 300 coins.
+   The second cube material, Neon Nights (saved as `neon`), costs 300 coins.
 5. **Ball unlocks.** Silver unlocks at level 11 and gold at level 31, matching
    the stages where the spec introduces them. Step-mode completions earn a
    separate step medal (open question 4, as specified).
@@ -118,3 +119,6 @@ tests/
    demos and screenshots.
 10. **TypeScript** is pinned to 5.9, because the Capacitor CLI needs its
     compiler API.
+11. **Camera.** The spec asks for about 20 degrees; the game uses 27, with a
+    wider lens (`CAMERA_ANGLE_DEG`, `CAMERA_FOV_DEG`), so that more of the
+    walls' sides show and the maze reads as deep.
