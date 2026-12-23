@@ -302,7 +302,8 @@ export class FlightScreen implements Screen {
     this.steer.dispose();
     sound.setFlock(0, false);
     this.view.reset();
-    this.app.pixi.stage.removeChildren();
+    // Only this run's sky: with "Fly again" the next one is already on the stage.
+    this.app.pixi.stage.removeChild(this.view.root);
     this.el.remove();
   }
 }
