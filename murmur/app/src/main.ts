@@ -10,6 +10,7 @@ import { SplashScreen } from '@capacitor/splash-screen';
 import { APP } from './config/app';
 import { loadSave } from './state/save';
 import { App } from './ui/app';
+import { loadArt } from './render/art';
 
 async function boot(): Promise<void> {
   document.title = APP.DISPLAY_NAME;
@@ -21,6 +22,7 @@ async function boot(): Promise<void> {
       return app;
     })(),
   ]);
+  await loadArt();
   document.getElementById('stage')!.append(pixi.canvas);
   pixi.canvas.style.touchAction = 'none';
   const app = new App(save, pixi);

@@ -1,24 +1,28 @@
 /*
- * Topple UI – styled after the supplied "Battle Game Apps UI Kit" Figma file:
- * deep violet backgrounds with blurred glow ellipses, purple gradient cards
- * (20–30 px corners), glowing cyan pill buttons, Readex Pro type.
+ * Murmur UI: gouache panels in teal and black, lit from the right in chartreuse,
+ * with buttons like amber ceiling lights. Readex Pro type. The pictures come from murmur/art.
+ * Coral is kept for danger only.
  */
 :root {
-  --bg: #1b043b;
-  --bg-deep: #120228;
-  --card-top: #5b33a0;
-  --card-bottom: #270951;
-  --violet: #9259fe;
-  --violet-deep: #482585;
-  --accent: #06ffff;
-  --text: #ffffff;
-  --text-dim: #d0c8df;
-  --gold: #f6921e;
+  --bg: #08222a;
+  --bg-deep: #050f13;
+  --card-top: #11444c;
+  --card-bottom: #08222a;
+  --violet: #2c8f86;
+  --violet-deep: #16606a;
+  --accent: #c8ec1e;
+  --amber: #ffc21a;
+  --sun: #ffe873;
+  --danger: #ff5b45;
+  --ink: #050f13;
+  --text: #effbf0;
+  --text-dim: #a9cdc4;
+  --gold: #ffc21a;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --glow: rgba(146, 89, 254, 0.35);
-  --backdrop: linear-gradient(180deg, #2a0b5a 0%, #1b043b 100%);
-  --label: #ffffff;
+  --glow: rgba(200, 236, 30, 0.3);
+  --backdrop: linear-gradient(180deg, #11444c 0%, #08222a 100%);
+  --label: #effbf0;
 }
 
 * {
@@ -68,7 +72,7 @@ body {
   height: 55vw;
   right: -25vw;
   bottom: 8vh;
-  background: #1f5fd0;
+  background: #ffc21a;
   opacity: 0.35;
 }
 
@@ -128,7 +132,7 @@ h3 {
   font-size: 30px;
   font-style: italic;
   letter-spacing: 0.5px;
-  text-shadow: 0 0 18px rgba(146, 89, 254, 0.8);
+  text-shadow: 0 0 18px rgba(44, 143, 134, 0.8);
 }
 .subtitle {
   color: var(--text-dim);
@@ -152,7 +156,7 @@ h3 {
   height: 36px;
   padding: 0 14px;
   border-radius: 127px;
-  background: rgba(27, 4, 59, 0.6);
+  background: rgba(5, 15, 19, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.18);
   font-size: 15px;
   font-weight: 500;
@@ -194,7 +198,7 @@ button {
 .btn.primary {
   background: var(--accent);
   color: var(--bg);
-  box-shadow: 0 0 21px rgba(6, 255, 255, 0.75);
+  box-shadow: 0 0 21px rgba(200, 236, 30, 0.75);
 }
 .btn.secondary {
   background: linear-gradient(180deg, var(--card-top), var(--card-bottom));
@@ -218,7 +222,7 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(27, 4, 59, 0.55);
+  background: rgba(5, 15, 19, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.2);
   font-size: 20px;
   backdrop-filter: blur(8px);
@@ -251,7 +255,7 @@ button {
 .overlay {
   position: absolute;
   inset: 0;
-  background: rgba(10, 2, 24, 0.72);
+  background: rgba(5, 15, 19, 0.78);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   display: flex;
@@ -309,7 +313,7 @@ button {
 }
 .toggle.on {
   background: var(--accent);
-  box-shadow: 0 0 12px rgba(6, 255, 255, 0.6);
+  box-shadow: 0 0 12px rgba(200, 236, 30, 0.6);
 }
 .toggle.on::after {
   transform: translateX(24px);
@@ -376,7 +380,7 @@ button {
   font-size: 48px;
   font-weight: 700;
   font-style: italic;
-  text-shadow: 0 0 20px rgba(6, 255, 255, 0.6);
+  text-shadow: 0 0 20px rgba(200, 236, 30, 0.6);
 }
 .stars {
   display: flex;
@@ -389,7 +393,7 @@ button {
   transition: color 0.2s, transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1), text-shadow 0.2s;
 }
 .star.lit {
-  color: #ffd166;
+  color: #ffc21a;
   transform: scale(1.18);
   text-shadow: 0 0 18px rgba(255, 209, 102, 0.9);
 }
@@ -506,7 +510,7 @@ button {
   background: var(--accent);
   color: var(--bg);
   font-weight: 700;
-  box-shadow: 0 0 21px rgba(6, 255, 255, 0.75);
+  box-shadow: 0 0 21px rgba(200, 236, 30, 0.75);
   animation: fadeIn 0.3s both;
   pointer-events: none;
   white-space: nowrap;
@@ -602,12 +606,12 @@ button {
   height: 52px;
   border-radius: 6px;
   background: linear-gradient(180deg, #7ffcff, #06ffff 40%, #03a8b8);
-  box-shadow: 0 0 14px rgba(6, 255, 255, 0.7), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 14px rgba(200, 236, 30, 0.7), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
 }
 .piece.tall .piece-body {
   height: 68px;
   background: linear-gradient(180deg, #c9a6ff, #9259fe 45%, #5b33a0);
-  box-shadow: 0 0 14px rgba(146, 89, 254, 0.8), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 14px rgba(44, 143, 134, 0.8), inset 0 -3px 0 rgba(0, 0, 0, 0.2);
 }
 .piece.empty {
   border: 2px dashed rgba(255, 255, 255, 0.18);
@@ -626,12 +630,12 @@ button {
   transform: translateX(-50%);
   padding: 10px 18px;
   border-radius: 127px;
-  background: rgba(27, 4, 59, 0.85);
-  border: 1px solid rgba(6, 255, 255, 0.6);
+  background: rgba(5, 15, 19, 0.85);
+  border: 1px solid rgba(200, 236, 30, 0.6);
   font-weight: 500;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 0 18px rgba(6, 255, 255, 0.35);
+  box-shadow: 0 0 18px rgba(200, 236, 30, 0.35);
 }
 .note {
   align-self: center;
@@ -653,7 +657,7 @@ button {
 }
 .gold-mark.on {
   background: radial-gradient(circle at 35% 30%, #fff3b0, #ffc93c 60%, #b8820a);
-  color: #1b043b;
+  color: #08222a;
   border-color: #ffe08a;
   box-shadow: 0 0 26px rgba(255, 201, 60, 0.8);
 }
@@ -679,7 +683,7 @@ button {
   border-radius: 26px;
   background: var(--accent);
   color: var(--bg);
-  box-shadow: 0 0 22px rgba(6, 255, 255, 0.7);
+  box-shadow: 0 0 22px rgba(200, 236, 30, 0.7);
 }
 .today-card small {
   font-size: 13px;
@@ -700,7 +704,7 @@ button {
   margin-left: 2px;
 }
 .hero-art {
-  filter: drop-shadow(0 0 22px rgba(146, 89, 254, 0.7));
+  filter: drop-shadow(0 0 22px rgba(44, 143, 134, 0.7));
 }
 .section {
   font-size: 15px;
@@ -734,13 +738,13 @@ button {
   opacity: 0.25;
   background: none;
 }
-.cal-day.gold { background: #ffc93c; color: #1b043b; font-weight: 700; }
+.cal-day.gold { background: #ffc93c; color: #08222a; font-weight: 700; }
 .cal-day.green { background: #34c759; color: #0b2a12; font-weight: 700; }
 .cal-day.amber { background: #ff9f2e; color: #2a1500; font-weight: 700; }
-.cal-day.grey { background: #8e8aa0; color: #1b043b; font-weight: 700; }
+.cal-day.grey { background: #8e8aa0; color: #08222a; font-weight: 700; }
 .cal-day.today {
   outline: 2px solid var(--accent);
-  box-shadow: 0 0 10px rgba(6, 255, 255, 0.6);
+  box-shadow: 0 0 10px rgba(200, 236, 30, 0.6);
 }
 .cal-shield {
   position: absolute;
@@ -815,7 +819,7 @@ button {
   color: var(--bg);
 }
 .level-cell.solved {
-  border-color: rgba(6, 255, 255, 0.4);
+  border-color: rgba(200, 236, 30, 0.4);
 }
 .time-input {
   margin-left: 8px;
@@ -898,7 +902,7 @@ button {
 }
 .tile.glow {
   border-color: var(--accent);
-  box-shadow: 0 0 14px rgba(6, 255, 255, 0.45);
+  box-shadow: 0 0 14px rgba(200, 236, 30, 0.45);
 }
 .stats {
   display: flex;
@@ -945,7 +949,7 @@ button {
 }
 .level-cell .mini-stars {
   font-size: 9px;
-  color: #ffd166;
+  color: #ffc21a;
   height: 11px;
   letter-spacing: -1px;
 }
@@ -967,7 +971,7 @@ button {
   font-size: 34px;
   font-weight: 700;
   font-style: italic;
-  text-shadow: 0 0 16px rgba(6, 255, 255, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 0 16px rgba(200, 236, 30, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 .unbanked {
   font-size: 16px;
@@ -982,7 +986,7 @@ button {
   50% { opacity: 0.55; }
 }
 @keyframes flyUp {
-  from { transform: translateY(0); color: #ffd166; }
+  from { transform: translateY(0); color: #ffc21a; }
   to { transform: translateY(-26px); opacity: 0; }
 }
 .reduce-motion .unbanked {
@@ -1016,8 +1020,8 @@ button {
 .hand-text {
   padding: 8px 16px;
   border-radius: 127px;
-  background: rgba(27, 4, 59, 0.8);
-  border: 1px solid rgba(6, 255, 255, 0.5);
+  background: rgba(5, 15, 19, 0.8);
+  border: 1px solid rgba(200, 236, 30, 0.5);
   font-weight: 500;
 }
 .fly-btn {
@@ -1059,7 +1063,7 @@ button {
   background: var(--accent);
 }
 .best {
-  color: #ffd166 !important;
+  color: #ffc21a !important;
   font-weight: 700;
 }
 .countdown {
@@ -1073,7 +1077,7 @@ button {
   justify-content: center;
   font-size: 30px;
   font-weight: 700;
-  box-shadow: 0 0 18px rgba(6, 255, 255, 0.6);
+  box-shadow: 0 0 18px rgba(200, 236, 30, 0.6);
 }
 .choice-list {
   display: flex;
@@ -1092,7 +1096,7 @@ button {
 }
 .choice.selected {
   border-color: var(--accent);
-  box-shadow: 0 0 12px rgba(6, 255, 255, 0.4);
+  box-shadow: 0 0 12px rgba(200, 236, 30, 0.4);
 }
 .choice.locked {
   opacity: 0.5;
@@ -1117,5 +1121,181 @@ button {
   font-size: 48px;
   font-weight: 700;
   font-style: italic;
-  text-shadow: 0 0 20px rgba(6, 255, 255, 0.6);
+  text-shadow: 0 0 20px rgba(200, 236, 30, 0.6);
+}
+
+/* ── Gouache ────────────────────────────── */
+.card,
+.tile,
+.choice,
+.mission,
+.stat,
+.segmented,
+.segmented button,
+.toast,
+.hand-text,
+.chip,
+.btn,
+.icon-btn {
+  border-radius: 5px;
+}
+.card {
+  border: 0;
+  background: linear-gradient(155deg, #14505a 0%, #0a2b33 60%, #08222a 100%);
+  box-shadow: inset -4px 0 0 var(--accent), inset 0 1px 0 rgba(239, 251, 240, 0.12), 0 18px 50px rgba(5, 15, 19, 0.6);
+  padding: 20px 22px 20px 18px;
+}
+.title {
+  text-shadow: none;
+  letter-spacing: -0.5px;
+}
+.sheet > .title::after,
+.hero-title::after {
+  content: '';
+  display: block;
+  width: 64%;
+  height: 5px;
+  margin: 4px auto 0;
+  background: var(--accent);
+  clip-path: polygon(0 40%, 30% 0, 100% 25%, 97% 80%, 45% 70%, 2% 100%);
+}
+.chip,
+.icon-btn {
+  background: rgba(5, 15, 19, 0.82);
+  border: 0;
+  box-shadow: inset -3px 0 0 var(--accent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.btn.primary {
+  background: linear-gradient(180deg, var(--sun), var(--amber));
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 34px rgba(255, 194, 26, 0.45);
+}
+.btn.ghost {
+  border: 2px solid rgba(169, 205, 196, 0.5);
+}
+.tile {
+  border: 0;
+  background: linear-gradient(155deg, rgba(22, 96, 106, 0.94), rgba(8, 34, 42, 0.96));
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+.choice,
+.mission,
+.stat {
+  background: rgba(5, 15, 19, 0.45);
+}
+.choice.selected {
+  border-color: var(--accent);
+  box-shadow: inset -4px 0 0 var(--accent);
+}
+.toggle.on,
+.countdown {
+  box-shadow: none;
+}
+.toggle,
+.toggle::after {
+  border-radius: 5px;
+}
+.countdown {
+  border-radius: 5px;
+  border-color: var(--amber);
+  color: var(--sun);
+}
+.big-number,
+.banked {
+  text-shadow: 0 2px 0 var(--ink), 0 0 14px rgba(5, 15, 19, 0.7);
+}
+.big-number {
+  color: var(--sun);
+}
+/* The score sits on a dark tab so that it reads over any sky */
+.scores {
+  padding: 6px 14px 7px 12px;
+  margin-left: 0;
+  border-radius: 5px;
+  background: rgba(5, 15, 19, 0.82);
+}
+.unbanked {
+  color: var(--amber);
+}
+.toast {
+  background: var(--ink);
+  color: var(--sun);
+  box-shadow: inset -4px 0 0 var(--amber);
+}
+.hand-text {
+  background: var(--ink);
+  border: 0;
+  box-shadow: inset -4px 0 0 var(--accent);
+}
+.bar,
+.mission .bar > div {
+  border-radius: 1px !important;
+}
+.sign {
+  display: inline-flex;
+  vertical-align: -0.16em;
+}
+.sign svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: var(--amber);
+}
+.sign-bird svg {
+  fill: var(--accent);
+}
+.sign .cut {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.btn.primary .sign svg {
+  fill: var(--ink);
+}
+.btn.primary .sign .cut {
+  stroke: var(--amber);
+}
+.hand-icon .sign svg {
+  fill: var(--sun);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.swatch-sq {
+  border-radius: 3px;
+  border: 0;
+  width: 46px;
+  height: 46px;
+  background-size: cover;
+  background-position: center 60%;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.species-panel {
+  position: relative;
+  display: block;
+  width: 54px;
+  height: 46px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--sun), var(--amber));
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.species-panel i {
+  position: absolute;
+  background-size: 300% 300%;
+}
+/* Home: the starling fills the screen; its title and buttons sit over the dark floor */
+.home::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, transparent 40%, rgba(5, 15, 19, 0.8) 66%, var(--ink) 92%), var(--hero) center 12% / cover no-repeat;
+}
+.home .hero {
+  margin: auto 0 14px;
+}
+.home .hero-title {
+  font-size: 58px;
+  line-height: 1;
+  letter-spacing: -2px;
 }

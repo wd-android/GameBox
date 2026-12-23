@@ -30,6 +30,17 @@ export const ICONS = {
   level: svg('<path d="M3 12h18"/><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/>'),
 };
 
+/** Small filled signs used in running text and chips */
+const SIGNS = {
+  feather: '<path d="M20 3C11 3 5 8 5 15l-2 6 2-.5L7 17c8 0 13-5 13-14z"/><path d="M7 17 16 7" class="cut"/>',
+  bird: '<path d="M12 2c1.2 1.2 1.6 3 1.6 5C17 8 20.500 10 23 13.500 19.500 12.800 17 13 14.500 14l-.4 2.500L15.500 21 12 19.500 8.500 21l1.400-4.500L9.500 14C7 13 4.500 12.800 1 13.500 3.500 10 7 8 10.400 7c0-2 .4-3.800 1.600-5z"/>',
+  star: '<path d="m12 2 3 6.800 7.300.7-5.500 4.900 1.600 7.300L12 17.900l-6.400 3.800 1.600-7.300L1.700 9.500 9 8.800z"/>',
+  hand: '<path d="M8 13V4.500a2 2 0 0 1 4 0V10l5.500 1.200A3 3 0 0 1 20 14.100V17c0 3-2 5-5 5h-2c-2 0-3.300-.8-4.400-2.300L4.800 14.500a1.700 1.700 0 0 1 2.600-2.100z"/>',
+};
+export function icon(name: keyof typeof SIGNS): HTMLElement {
+  return h('span', { class: `sign sign-${name}`, html: svg(SIGNS[name]) });
+}
+
 export function iconButton(icon: string, label: string, onClick: () => void, extra = ''): HTMLButtonElement {
   const b = h('button', { class: `icon-btn ${extra}`, 'aria-label': label, html: icon });
   b.addEventListener('click', onClick);

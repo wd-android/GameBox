@@ -2,10 +2,10 @@
 
 An endless flocking game for iOS and Android, built from
 [`../build-specification.md`](../build-specification.md) and the guidance in
-[`../../mobile-game-report.md`](../../mobile-game-report.md). The menus follow
-the supplied *Battle Game Apps UI Kit* Figma file: deep violet cards, glowing
-cyan pill buttons and Readex Pro type. The sky is the vivid orange-to-violet
-gradient the spec asks for.
+[`../../mobile-game-report.md`](../../mobile-game-report.md). The look is
+gouache: teal, mist and black with chartreuse edges and amber light, painted in
+code under [`../art`](../art/README.md). Chartreuse marks your flock, amber
+marks anything good for you and coral marks danger. Type is Readex Pro.
 
 Steer a flock of birds up the sky:
 - Gather strays to grow the flock.
@@ -62,6 +62,7 @@ src/
   sim/      flight.ts – leader, trail, ribbon flock, hazards, hawks, banking, murmurations, scoring
   world/    chunk format, lane checker, spawner, the 40 chunks (chunkDefs.ts → chunks/chunks.json)
   game/     missions, progress, unlocks, the lane-following autopilot
+  assets/   the baked pictures (made by ../art, do not edit)
   render/   PixiJS sky: batched birds, strays, hazards, trees, hawk shadows, trace, effects
   input/    steering: follow my thumb / draw a path
   audio/    synthesised sound and haptics

@@ -1,12 +1,13 @@
 import { App as CapApp } from '@capacitor/app';
 import { APP } from '../config/app';
-import { SPECIES, SPECIES_ORDER, TUNING } from '../config/tuning';
+import { SPECIES, SPECIES_ORDER, TUNING, type SpeciesId } from '../config/tuning';
 import { sound } from '../audio/sound';
 import { SKIES, rank, skyUnlocked, speciesUnlocked } from '../game/progress';
 import { MISSIONS, activeMissions, describe as describeMission, progress } from '../game/missions';
 import { freshSave, type Steering } from '../state/save';
+import { artUrl } from '../render/art';
 import type { App, Screen } from './app';
-import { h, ICONS, iconButton, segmented, toggle } from './dom';
+import { h, icon, ICONS, iconButton, segmented, toggle } from './dom';
 
 /** Home (§9): Fly, Species, Skies, Missions, Settings; best score, feathers and rank. */
 export class HomeScreen implements Screen {
@@ -17,8 +18,8 @@ export class HomeScreen implements Screen {
     const top = h(
       'div',
       { class: 'topbar' },
-      h('div', { class: 'chip', 'aria-label': `${save.feathers} feathers` }, '🪶', String(save.feathers)),
-      h('div', { class: 'chip', 'aria-label': `Rank ${rank(save)}` }, '★', `Rank ${rank(save)}`),
+      h('div', { class: 'chip', 'aria-label': `${save.feathers} feathers` }, icon('feather'), String(save.feathers)),
+      h('div', { class: 'chip', 'aria-label': `Rank ${rank(save)}` }, icon('star'), `Rank ${rank(save)}`),
       h('div', { class: 'spacer' }),
       iconButton(ICONS.gear, 'Settings', () => this.openSettings()),
     );
@@ -39,9 +40,9 @@ export class HomeScreen implements Screen {
     };
     this.el = h(
       'div',
-      { class: 'screen home' },
+      { class: 'screen home', style: `--hero:url(${artUrl('hero')})` },
       top,
-      h('div', { class: 'hero' }, h('div', { class: 'hero-art', html: flockArt() }), h('h1', { class: 'title hero-title' }, APP.DISPLAY_NAME), h('div', { class: 'subtitle' }, `Best ${save.best} · ${SPECIES[save.species].name}`)),
+      h('div', { class: 'hero' }, h('h1', { class: 'title hero-title' }, APP.DISPLAY_NAME), h('div', { class: 'subtitle' }, `Best ${save.best} · ${SPECIES[save.species].name}`)),
       h(
         'div',
         { class: 'home-actions' },
@@ -107,7 +108,7 @@ export class HomeScreen implements Screen {
       const b = h(
         'button',
         { class: `choice${save.sky === sky.id ? ' selected' : ''}${open ? '' : ' locked'}` },
-        h('span', { class: 'swatch-sq', style: `background:linear-gradient(0deg,${sky.stops.join(',')})` }),
+        h('span', { class: 'swatch-sq', style: `background-image:url(${artUrl(`sky-${sky.id}`)})` }),
         h('span', { class: 'choice-text' }, h('b', {}, sky.name), h('small', {}, open ? 'Open' : `Reach rank ${sky.rank} (every ${TUNING.MISSIONS_PER_RANK} missions)`)),
       );
       b.addEventListener('click', () => {
@@ -133,7 +134,7 @@ export class HomeScreen implements Screen {
           { class: 'mission' },
           h('span', {}, describeMission(m)),
           h('div', { class: 'bar' }, h('div', { style: `width:${(p / m.goal) * 100}%` })),
-          h('small', {}, `+${m.reward} 🪶${m.kind === 'gather' ? ` · ${p}/${m.goal}` : ''}`),
+          h('small', {}, `+${m.reward} `, icon('feather'), m.kind === 'gather' ? ` · ${p}/${m.goal}` : ''),
         ),
       );
     }
@@ -201,20 +202,9 @@ export class HomeScreen implements Screen {
   }
 }
 
-function speciesIcon(id: string): string {
-  const bird = (x: number, y: number, s: number) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-9 2-3 14 1 3 1 1 9 0 7-1 9-3 1-14 1-2-3Z" fill="#1b043b"/>`;
-  const body = id === 'geese' ? bird(20, 10, 0.8) + bird(11, 20, 0.7) + bird(29, 20, 0.7) : id === 'swallows' ? bird(20, 12, 0.9) + bird(20, 26, 0.7) : bird(14, 12, 0.7) + bird(26, 16, 0.7) + bird(18, 26, 0.7);
-  return `<svg viewBox="0 0 40 36" width="40" height="36" aria-hidden="true"><rect width="40" height="36" rx="10" fill="#ffb35a"/>${body}</svg>`;
-}
-
-function flockArt(): string {
-  let s = '<svg viewBox="0 0 240 120" width="240" height="120" aria-hidden="true">';
-  for (let i = 0; i < 42; i++) {
-    const t = i / 41;
-    const x = 20 + t * 200 + Math.sin(t * 9) * 8;
-    const y = 90 - Math.sin(t * Math.PI) * 60 + Math.cos(i * 1.7) * 6;
-    const sc = 0.35 + 0.25 * Math.sin(i);
-    s += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-40 + t * 80).toFixed(0)}) scale(${sc.toFixed(2)})" d="M0-9 2-3 14 1 3 1 1 9 0 7-1 9-3 1-14 1-2-3Z" fill="#f1ecff"/>`;
-  }
-  return s + '</svg>';
+/** One, two or three of the species on an amber panel, cut from the same sheet the sky uses */
+function speciesIcon(id: SpeciesId): string {
+  const row = SPECIES_ORDER.indexOf(id);
+  const bird = (x: number, y: number, w: number) => `<i style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;background-image:url(${artUrl('birds')});background-position:0 ${row * 50}%"></i>`;
+  return `<span class="species-panel">${id === 'geese' ? bird(15, 2, 24) + bird(3, 18, 22) + bird(29, 18, 22) : id === 'swallows' ? bird(6, 3, 26) + bird(24, 18, 24) : bird(3, 6, 22) + bird(28, 4, 20) + bird(17, 22, 22)}</span>`;
 }

@@ -5,16 +5,15 @@ import { MISSIONS, activeMissions, progress, rankFor, type Mission, type RunRepo
 /** Runs, unlocks and the second sky (§6.9, §7.3, §9). */
 
 export interface Sky {
+  /** Also names its pictures: sky-<id> and towers-<id> in src/assets/art. */
   id: string;
   name: string;
-  /** Gradient stops from the bottom of the screen to the top. */
-  stops: string[];
   rank: number;
 }
 
 export const SKIES: Sky[] = [
-  { id: 'dusk', name: 'Dusk', stops: ['#ff7a2f', '#e8455e', '#9259fe', '#3a1478', '#1b043b'], rank: 0 },
-  { id: 'aurora', name: 'Northern lights', stops: ['#06343f', '#0b6e74', '#3fe0c5', '#5b33a0', '#120228'], rank: 1 },
+  { id: 'dusk', name: 'Dusk', rank: 0 },
+  { id: 'aurora', name: 'Northern lights', rank: 1 },
 ];
 
 export function rank(save: SaveData): number {

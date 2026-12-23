@@ -10,7 +10,7 @@ import firstLaunchData from '../world/chunks/first-launch.json';
 import { sound } from '../audio/sound';
 import { haptic } from '../audio/haptics';
 import type { App, Screen } from './app';
-import { h, ICONS, iconButton, toast } from './dom';
+import { h, icon, ICONS, iconButton, toast } from './dom';
 import { openPause } from './pauseSheet';
 
 const CHUNKS = chunksData as Chunk[];
@@ -46,9 +46,9 @@ export class FlightScreen implements Screen {
       firstLaunch: this.firstLaunch,
       scripted: this.firstLaunch ? FIRST : undefined,
     });
-    this.view = new SkyView(app.pixi);
+    this.view = new SkyView(save.species);
     this.view.reducedMotion = save.settings.reduceMotion;
-    this.view.setSky((SKIES.find((s) => s.id === save.sky) ?? SKIES[0]).stops);
+    this.view.setSky((SKIES.find((s) => s.id === save.sky) ?? SKIES[0]).id);
     this.view.layout(window.innerWidth, window.innerHeight);
     this.view.tutorialTreeArrow = this.firstLaunch;
     app.pixi.stage.removeChildren();
@@ -71,19 +71,19 @@ export class FlightScreen implements Screen {
   private buildHud(): HTMLElement {
     this.bankedEl = h('div', { class: 'banked' }, '0');
     this.unbankedEl = h('div', { class: 'unbanked' }, '+0');
-    this.flockEl = h('div', { class: 'chip flock-chip' }, '🐦 8');
+    this.flockEl = h('b', {}, '8');
     const top = h(
       'div',
       { class: 'topbar hit' },
       iconButton(ICONS.pause, 'Pause', () => this.pause()),
       h('div', { class: 'scores' }, this.bankedEl, this.unbankedEl),
       h('div', { class: 'spacer' }),
-      this.flockEl,
+      h('div', { class: 'chip flock-chip' }, icon('bird'), this.flockEl),
     );
     const el = h('div', { class: 'screen passthrough' }, top);
     if (this.firstLaunch || this.app.save.runsPlayed < 1) {
       const draw = this.app.save.settings.steering === 'draw';
-      this.hand = h('div', { class: 'hand-hint' }, h('div', { class: 'hand-icon' }, '👆'), h('div', { class: 'hand-text' }, draw ? 'Draw a path for the flock' : 'Touch and steer'));
+      this.hand = h('div', { class: 'hand-hint' }, h('div', { class: 'hand-icon' }, icon('hand')), h('div', { class: 'hand-text' }, draw ? 'Draw a path for the flock' : 'Touch and steer'));
       el.append(this.hand);
     }
     return el;
@@ -109,7 +109,7 @@ export class FlightScreen implements Screen {
     sound.setFlock(f.n, !f.over && !this.paused);
     this.bankedEl.textContent = String(f.score);
     this.unbankedEl.textContent = `+${Math.floor(f.unbanked)}`;
-    this.flockEl.textContent = `🐦 ${f.n}`;
+    this.flockEl.textContent = String(f.n);
     if (this.firstLaunch && !this.shownTreeTip && f.trees.some((t) => t.y - f.camY < TUNING.SKY_H - 2)) {
       this.shownTreeTip = true;
       toast('Circle the tree to bank your score', 3200);
@@ -176,7 +176,7 @@ export class FlightScreen implements Screen {
     const save = this.app.save;
     const overlay = h('div', { class: 'overlay revive' });
     const ring = h('div', { class: 'countdown' }, String(TUNING.REVIVE_OFFER_S));
-    const yes = h('button', { class: 'btn primary wide' }, `Revive · ${TUNING.REVIVE_COST} 🪶`);
+    const yes = h('button', { class: 'btn primary wide' }, `Revive · ${TUNING.REVIVE_COST}`, icon('feather'));
     const no = h('button', { class: 'btn ghost' }, 'No thanks');
     let left = TUNING.REVIVE_OFFER_S;
     const timer = window.setInterval(() => {
@@ -227,7 +227,7 @@ export class FlightScreen implements Screen {
           { class: `mission${done ? ' done' : ''}` },
           h('span', {}, done ? '✓ ' : '', describeMission(m)),
           h('div', { class: 'bar' }, h('div', { style: `width:${(p / m.goal) * 100}%` })),
-          done ? h('small', {}, `+${m.reward} 🪶`) : h('small', {}, `${p}/${m.goal}`),
+          done ? h('small', {}, `+${m.reward} `, icon('feather')) : h('small', {}, `${p}/${m.goal}`),
         ),
       );
     }

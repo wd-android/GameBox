@@ -5,10 +5,10 @@ const config: CapacitorConfig = {
   appId: APP.APP_ID,
   appName: APP.DISPLAY_NAME,
   webDir: 'dist',
-  backgroundColor: '#1b043b',
-  ios: { contentInset: 'never', backgroundColor: '#1b043b' },
-  android: { backgroundColor: '#1b043b' },
-  plugins: { SplashScreen: { launchShowDuration: 0, backgroundColor: '#1b043b', showSpinner: false } },
+  backgroundColor: '#08222a',
+  ios: { contentInset: 'never', backgroundColor: '#08222a' },
+  android: { backgroundColor: '#08222a' },
+  plugins: { SplashScreen: { launchShowDuration: 0, backgroundColor: '#08222a', showSpinner: false } },
 };
 
 export default config;
