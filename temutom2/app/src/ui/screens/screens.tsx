@@ -98,7 +98,9 @@ function SofaBackdrop() {
     ctx.setTransform(k * dpr, 0, 0, k * dpr, ((W - SCREEN.w * k) / 2) * dpr, ((H - SCREEN.h * k) / 2) * dpr);
     drawPlace(ctx, 'sofa', { doorOpen: 0, night: false, cupboardOpen: false, lidClosed: false });
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = 'rgba(24,0,56,0.72)'; ctx.fillRect(0, 0, c.width, c.height);
+    // Clear glass at the top for him, darker behind the buttons
+    const g = ctx.createLinearGradient(0, 0, 0, c.height); g.addColorStop(0, 'rgba(11,14,42,0.15)'); g.addColorStop(0.45, 'rgba(11,14,42,0.72)'); g.addColorStop(1, 'rgba(11,14,42,0.86)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
   }, []);
   return <canvas ref={ref} className="home-scene" style={{ position: 'fixed', width: '100%', height: '100%' }} aria-hidden="true" />;
 }

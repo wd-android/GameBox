@@ -3,6 +3,8 @@
 <canvas id="c" width="1024" height="1024"></canvas>
 <script type="module">
 import { drawHead } from '/src/ui/scene/catArt.ts';
+import { artReady } from '/src/ui/scene/sprites.ts';
+await artReady;
 const c = document.getElementById('c');
 const ctx = c.getContext('2d');
 const mode = new URLSearchParams(location.search).get('mode') ?? 'full';

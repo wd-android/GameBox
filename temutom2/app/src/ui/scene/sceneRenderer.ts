@@ -2,20 +2,23 @@ import type { MomentState, SimEvent } from '../../sim/types';
 import { SCREEN } from '../../config/tuning';
 import { PLACES } from '../../content/places';
 import { drawPlace } from './placeArt';
-import { drawCat, C } from './catArt';
+import { drawCat } from './catArt';
+import { bowlSprite, lit, sprite } from './sprites';
 import { drawObject } from './objects';
 import { treatPos } from '../../sim/hand';
 import { pointAt } from '../../sim/util';
 import { choreBlocked } from '../../sim/chores';
 import { schemeTarget } from '../../sim/schemes';
 
-const INK = '#2a1a12';
+const INK = '#12092b';
 
 function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r = 6) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function fs(ctx: CanvasRenderingContext2D, fill: string, w = 3) { ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = w; ctx.strokeStyle = INK; ctx.stroke(); }
 function ell(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); }
 
-const GARMENT_COLOURS = ['#4fc3f7', '#ffca28', '#ab47bc', '#ef5350', '#5c6bc0', '#ffffff'];
+const GARMENT_COLOURS = ['#25b9dc', '#ffd84d', '#a04df0', '#ff4a78', '#4d5fd8', '#dfe6ff'];
+/** Chore props and treats, centred */
+const prop = (ctx: CanvasRenderingContext2D, name: string, x: number, y: number, k = 1) => sprite(ctx, `p-${name}`, x - 60 * k, y - 70 * k, 120 * k, 110 * k);
 
 /** Layer 1 (§15.2): background, objects, Temutom, the Houseguest's hand, chore highlights. */
 export class SceneRenderer {
@@ -62,17 +65,17 @@ export class SceneRenderer {
     this.drawBowl(s);
     if (s.chore) this.drawChore(s, t);
     this.drawSources(s, t);
-    if (c.treat && s.time < c.treat.until) { ell(ctx, c.treat.x, c.treat.y + 4, 9, 6); fs(ctx, '#8d5524', 2); }
+    if (c.treat && s.time < c.treat.until) prop(ctx, 'treat', c.treat.x, c.treat.y + 4, 0.9);
 
     // The cat
     if (c.onScreen && c.display) {
       const inBox = c.lapse?.kind === 'box' && pl.box;
       drawCat(ctx, { x: c.x, y: c.y, scale: c.scale, facing: c.facing, display: c.display, t, reduceMotion, biteAt: s.hand.down ? s.hand : null });
-      if (inBox && pl.box) { rr(ctx, pl.box.x - 46, pl.box.y - 30, 92, 40, 4); fs(ctx, '#c79a5b'); }
+      if (inBox && pl.box) sprite(ctx, 'box-front', pl.box.x - 69, pl.box.y - 77, 138, 83);
       if (c.lapse?.kind === 'prey' && !reduceMotion) this.lapseSwirl(c.x, c.y - 140 * c.scale, t);
     }
     if (s.guest && s.guest.phase !== 'out') this.drawGuestHand(s, t);
-    if (s.hand.drag?.what === 'pouch') { rr(ctx, s.pouch.x - 22, s.pouch.y - 28, 44, 56, 8); fs(ctx, '#7e57c2'); }
+    if (s.hand.drag?.what === 'pouch') prop(ctx, 'pouch', s.pouch.x, s.pouch.y, 1.1);
     this.drawPops(dt);
   }
 
@@ -114,12 +117,9 @@ export class SceneRenderer {
     const ctx = this.ctx;
     const b = pl.bowl;
     const cx = b.x + b.w / 2, cy = b.y + b.h / 2 + 6;
-    ctx.beginPath(); ctx.moveTo(cx - 50, cy - 12); ctx.lineTo(cx + 50, cy - 12); ctx.lineTo(cx + 36, cy + 20); ctx.lineTo(cx - 36, cy + 20); ctx.closePath();
-    fs(ctx, '#29b6f6');
-    if (s.time < s.cat.eatUntil + 1) {
-      ctx.fillStyle = '#8d5524';
-      for (const fx of [-24, -8, 8, 24]) { ell(ctx, cx + fx, cy - 14, 9, 6); ctx.fill(); }
-    }
+    ctx.save(); ctx.translate(cx, cy);
+    bowlSprite(ctx, s.time < s.cat.eatUntil + 1, 1);
+    ctx.restore();
   }
 
   private drawChore(s: MomentState, t: number) {
@@ -140,9 +140,7 @@ export class SceneRenderer {
       const p = pointAt(hv.path, hv.s);
       const shake = hv.running ? Math.sin(t * 60) * 1.5 : 0;
       ctx.save(); ctx.translate(p.x + shake, p.y);
-      rr(ctx, -30, -10, 60, 18, 6); fs(ctx, '#444');
-      rr(ctx, -16, -60, 32, 52, 12); fs(ctx, '#e53935');
-      rr(ctx, 4, -120, 8, 64, 4); fs(ctx, '#333');
+      sprite(ctx, 'hoover', -40, -157, 80, 175);
       ell(ctx, 0, -2, 46, 46); ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(0,245,245,0.8)'; ctx.stroke(); ctx.setLineDash([]);
       if (hv.running) {
         ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2.5;
@@ -182,26 +180,24 @@ export class SceneRenderer {
     ctx.save();
     ctx.translate(x, y);
     if (kind === 'email') {
-      rr(ctx, -40, -22, 80, 44, 10); fs(ctx, done ? '#c5e1a5' : id === 'send' ? '#1e88e5' : '#eceff1', 2.5);
-      ctx.fillStyle = id === 'send' ? '#fff' : INK; ctx.font = '600 14px "Readex Pro", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      rr(ctx, -40, -22, 80, 44, 10); fs(ctx, done ? '#1fae98' : id === 'send' ? '#ff3d9a' : '#c5d0ff', 2.5);
+      rr(ctx, -40, 16, 80, 6, 3); ctx.fillStyle = 'rgba(18,9,43,0.3)'; ctx.fill();
+      ctx.fillStyle = id === 'send' || done ? '#fff' : INK; ctx.font = '600 14px "Readex Pro", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const st = s.chore!.steps.find((q) => q.id === id)!;
       ctx.fillText(st.label, 0, 1);
     } else if (kind === 'washing') {
       ctx.rotate((i % 3 - 1) * 0.3);
-      ctx.beginPath(); ctx.moveTo(-34, -6); ctx.quadraticCurveTo(-20, -30, 10, -20); ctx.quadraticCurveTo(38, -20, 30, 6); ctx.quadraticCurveTo(26, 28, -6, 22); ctx.quadraticCurveTo(-40, 20, -34, -6);
-      fs(ctx, GARMENT_COLOURS[i % 6], 2.5);
+      sprite(ctx, `g-${i % 6}`, -50, -40, 100, 80);
     } else if (kind === 'tidy') {
       if (done) { ctx.restore(); return; }
       ctx.scale(4.4, 4.4);
       const k = { remote: 'remote', cup: 'mug', book: 'stapler', candle: 'candle', coaster: 'coaster' }[id] ?? 'mug';
       drawObject(ctx, k, 0, 4);
     } else if (kind === 'coffee') {
-      if (id === 'kettle') { rr(ctx, -24, -34, 48, 52, 12); fs(ctx, '#90a4ae'); rr(ctx, 18, -24, 14, 8, 3); fs(ctx, '#90a4ae', 2); ctx.beginPath(); ctx.arc(0, -36, 12, Math.PI, 0); ctx.lineWidth = 4; ctx.stroke(); }
-      else if (id === 'mug' || id === 'pour') {
-        if (id === 'mug') { rr(ctx, -20, -22, 36, 40, 6); fs(ctx, '#fff3e0'); ctx.beginPath(); ctx.arc(18, -2, 9, -1.4, 1.4); ctx.lineWidth = 4; ctx.stroke(); if (s.chore!.steps[4].done) { ell(ctx, -2, -20, 15, 4); fs(ctx, '#6d4c41', 1.5); } }
-      }
-      else if (id === 'jar') { rr(ctx, -20, -30, 40, 50, 8); fs(ctx, '#8d6e63'); rr(ctx, -22, -36, 44, 10, 3); fs(ctx, '#5d4037', 2); }
-      else if (id === 'spoon') { ctx.rotate(-0.5); rr(ctx, -3, -28, 6, 40, 3); fs(ctx, '#cfd8dc', 2); ell(ctx, 0, -32, 8, 11); fs(ctx, '#cfd8dc', 2); }
+      if (id === 'kettle') prop(ctx, 'kettle', 0, 0, 1.15);
+      else if (id === 'mug') prop(ctx, 'cmug', 0, 0);
+      else if (id === 'jar') prop(ctx, 'jar', 0, 0, 1.1);
+      else if (id === 'spoon') prop(ctx, 'cspoon', 0, 0, 1.2);
     }
     ctx.restore();
   }
@@ -214,24 +210,23 @@ export class SceneRenderer {
       const w = s.wand;
       const base = w.active ? { x: w.x + 40, y: w.y + 90 } : { x: w.x + 10, y: w.y + 20 };
       const tip = w.active ? { x: w.x, y: w.y } : { x: w.x - 18, y: w.y - 34 };
-      ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(tip.x, tip.y); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#e1c699'; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(tip.x, tip.y); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = '#a99cff'; ctx.stroke();
       ctx.save(); ctx.translate(tip.x, tip.y); ctx.rotate(Math.sin(t * 9) * 0.4);
-      for (const [c2, a] of [['#e040fb', -0.4], ['#00f5f5', 0], ['#ffca28', 0.4]] as [string, number][]) {
+      for (const [c2, a] of [['#ff3d9a', -0.4], ['#35e6f5', 0], ['#ffd84d', 0.4]] as [string, number][]) {
         ctx.save(); ctx.rotate(a); ell(ctx, 0, -16, 6, 16); fs(ctx, c2, 2); ctx.restore();
       }
       ctx.restore();
       if (!w.active && s.cat.demand?.kind === 'play' && s.cat.display?.tell === 'play') this.hint(w.x, w.y);
     }
     if (pl.pouch && !s.pouch.carried) {
-      rr(ctx, s.pouch.x - 20, s.pouch.y - 26, 40, 52, 8); fs(ctx, '#9575cd');
-      ctx.fillStyle = '#fff'; ctx.font = '700 11px "Readex Pro", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('FISH', s.pouch.x, s.pouch.y + 4);
+      prop(ctx, 'pouch', s.pouch.x, s.pouch.y);
     }
     // Treats at the bottom edge
     if (s.def.systems.treats) for (let i = 0; i < 2; i++) {
       const p = s.hand.drag?.what === `treat${i}` ? { x: s.hand.drag.x, y: s.hand.drag.y } : treatPos(s, i);
       if (i >= s.treatsLeft && s.hand.drag?.what !== `treat${i}`) { ell(ctx, p.x, p.y, 18, 18); ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.stroke(); ctx.setLineDash([]); continue; }
       ell(ctx, p.x, p.y, 20, 20); fs(ctx, 'rgba(24,0,56,0.75)', 2);
-      ell(ctx, p.x, p.y, 10, 7); fs(ctx, '#8d5524', 2);
+      prop(ctx, 'treat', p.x, p.y, 0.8);
     }
   }
 
@@ -246,22 +241,26 @@ export class SceneRenderer {
     const g = s.guest!;
     const side = g.side;
     const from = { x: side > 0 ? -40 : 430, y: g.y + 120 };
-    // Sleeve
-    ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(g.x - side * 30, g.y + 24);
-    ctx.lineWidth = 50; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.stroke();
-    ctx.lineWidth = 44; ctx.strokeStyle = '#7cb342'; ctx.stroke();
-    // A simple hand: the visitor is drawn simply
-    ctx.save();
-    ctx.translate(g.x, g.y);
-    ctx.rotate(side > 0 ? -0.5 : 0.5 + Math.PI);
-    if (g.phase === 'stroking') ctx.translate(Math.sin(t * 10) * 4, 0);
-    rr(ctx, -26, -18, 46, 36, 16); fs(ctx, '#f1c7a5');
-    for (let i = 0; i < 4; i++) { rr(ctx, 14, -16 + i * 9, 24, 9, 4.5); fs(ctx, '#f1c7a5', 2); }
-    if (g.bitten > 0) {
+    // Uncle Clive's sleeve and hand, drawn simply, with the same rim light as everything else
+    const lo = Math.min(from.x, g.x) - 70, hi = Math.max(from.x, g.x) + 70;
+    lit(ctx, [lo, g.y - 70, hi - lo, 250], (q) => {
+      q.lineCap = 'round';
+      const sleeve = (w: number, col: string) => { q.beginPath(); q.moveTo(from.x, from.y); q.lineTo(g.x - side * 34, g.y + 26); q.lineWidth = w; q.strokeStyle = col; q.stroke(); };
+      sleeve(54, '#6d6aa8');
+      q.setLineDash([3, 21]); q.lineCap = 'butt'; sleeve(54, '#47447c'); q.setLineDash([]);
+      q.save();
+      q.translate(g.x, g.y);
+      q.rotate(side > 0 ? -0.5 : 0.5 + Math.PI);
+      if (g.phase === 'stroking') q.translate(Math.sin(t * 10) * 4, 0);
+      q.fillStyle = '#efb48e';
+      rr(q, -28, -18, 48, 36, 16); q.fill();
+      for (let i = 0; i < 4; i++) { rr(q, 12, -17 + i * 9, 27 - Math.abs(i - 1.4) * 3, 8.4, 4.2); q.fill(); }
+      q.strokeStyle = 'rgba(90,20,64,0.6)'; q.lineWidth = 1.6;
+      for (let i = 1; i < 4; i++) { q.beginPath(); q.moveTo(10, -17.4 + i * 9); q.lineTo(32, -17.4 + i * 9); q.stroke(); }
       // A plaster for each strike
-      for (let i = 0; i < g.bitten; i++) { ctx.save(); ctx.rotate(0.6 - i * 0.5); rr(ctx, -14, -5 + i * 10, 30, 10, 3); fs(ctx, '#f5c08a', 1.5); ctx.restore(); }
-    }
-    ctx.restore();
+      for (let i = 0; i < g.bitten; i++) { q.save(); q.rotate(0.6 - i * 0.5); rr(q, -14, -5 + i * 10, 30, 10, 3); q.fillStyle = '#ffd9b0'; q.fill(); q.fillStyle = '#ff9f78'; q.fillRect(-4, -5 + i * 10, 10, 10); q.restore(); }
+      q.restore();
+    }, 3, 2.4);
   }
 
   private lapseSwirl(x: number, y: number, t: number) {
@@ -282,6 +281,5 @@ export class SceneRenderer {
     }
     ctx.globalAlpha = 1;
     this.pops = this.pops.filter((p) => p.t < 0.6);
-    void C;
   }
 }

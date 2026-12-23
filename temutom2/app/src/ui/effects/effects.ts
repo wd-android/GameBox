@@ -1,5 +1,6 @@
 import { SCREEN, TUNING } from '../../config/tuning';
 import type { Mark, Pt, Wash } from '../../sim/types';
+import { sprite } from '../scene/sprites';
 
 /**
  * Layer 3 (§15.2): claw marks and the bite wash, over the scene AND the interface.
@@ -58,29 +59,25 @@ export class EffectsRenderer {
       const off = (line - 1.5) * M.spacing;
       const jitter = (line % 2 ? 1 : -1) * 2;
       const pts = path.map((p, i) => ({ x: p.x + normals[i].x * (off + jitter), y: p.y + normals[i].y * (off + jitter) }));
-      // Tapered: draw segments with width rising then falling
-      for (let i = 0; i < pts.length - 1; i++) {
-        const u = i / (pts.length - 2);
-        const w = Math.sin(Math.PI * Math.min(1, Math.max(0, u * 1.05))) * 7 + 0.8;
-        // Soft shadow
-        ctx.globalAlpha = alpha * 0.45;
-        ctx.strokeStyle = '#1a0a05';
-        ctx.lineWidth = w + 4;
-        ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(pts[i].x + 2, pts[i].y + 3); ctx.lineTo(pts[i + 1].x + 2, pts[i + 1].y + 3); ctx.stroke();
-        // Thin red edge while fresh
-        if (fresh > 0) {
-          ctx.globalAlpha = fresh;
-          ctx.strokeStyle = '#ff2a3d';
-          ctx.lineWidth = w + 2.5;
-          ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke();
-        }
-        // The scratch: bright when fresh, pale when settled
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = fresh > 0 ? '#ffffff' : '#f3e9df';
-        ctx.lineWidth = w;
-        ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke();
-      }
+      // Tapered: one outline up one side and down the other, so that it stays smooth when it fades
+      const slash = (extra: number, dx: number, dy: number) => {
+        const L: Pt[] = [], R: Pt[] = [];
+        pts.forEach((p, i) => {
+          const u = i / (pts.length - 1);
+          const w = (Math.sin(Math.PI * u) * 7 + extra * Math.min(1, u * 6, (1 - u) * 6)) / 2;
+          L.push({ x: p.x + normals[i].x * w + dx, y: p.y + normals[i].y * w + dy });
+          R.unshift({ x: p.x - normals[i].x * w + dx, y: p.y - normals[i].y * w + dy });
+        });
+        ctx.beginPath();
+        [...L, ...R].forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.closePath(); ctx.fill();
+      };
+      // Soft shadow
+      ctx.globalAlpha = alpha * 0.45; ctx.fillStyle = '#12092b'; slash(4, 2, 3);
+      // Thin red edge while fresh
+      if (fresh > 0) { ctx.globalAlpha = fresh; ctx.fillStyle = '#ff2a6d'; slash(4, 0, 0); }
+      // The scratch: bright when fresh, pale when settled
+      ctx.globalAlpha = alpha; ctx.fillStyle = fresh > 0 ? '#ffffff' : '#e4dcff'; slash(0.4, 0, 0);
     }
     ctx.globalAlpha = 1;
   }
@@ -92,9 +89,8 @@ export class EffectsRenderer {
     const pt = p.path[i];
     ctx.save();
     ctx.translate(pt.x, pt.y);
-    ctx.beginPath(); ctx.ellipse(0, 0, 46, 38, -0.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#ff8a1f'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#2a1a12'; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(6, 8, 24, 18, -0.5, 0, Math.PI * 2); ctx.fillStyle = '#fff3df'; ctx.fill();
+    ctx.rotate(-0.35);
+    sprite(ctx, 'pads', -80, -100, 160, 160);
     ctx.restore();
   }
 
