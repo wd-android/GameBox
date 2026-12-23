@@ -5,6 +5,7 @@ import { drawBox, drawBoxFront, drawCat } from './art/cat';
 import { drawDog, drawHoover, drawPerson } from './art/people';
 import { drawCrown, drawDemandIcon, drawObject } from './art/objects';
 import { INK } from './art/palette';
+import { bowlSprite } from './art/sprites';
 import { matchingSpot } from '../sim/demands';
 import { schemeSpots } from '../sim/shift';
 import { activeSpots, dist, spot } from '../sim/util';
@@ -257,12 +258,7 @@ export class RoomRenderer {
     const ctx = this.ctx;
     ctx.save();
     ctx.translate(b.x + 5, b.y + 2);
-    ctx.beginPath(); ctx.moveTo(-5, -2); ctx.lineTo(5, -2); ctx.lineTo(3.6, 1.4); ctx.lineTo(-3.6, 1.4); ctx.closePath();
-    ctx.fillStyle = '#29b6f6'; ctx.fill(); ctx.lineWidth = 0.6; ctx.strokeStyle = INK; ctx.stroke();
-    if (s.bowl.full > 0) {
-      ctx.fillStyle = '#8d5524';
-      for (const fx of [-3, -1, 1, 3]) { ctx.beginPath(); ctx.ellipse(fx, -2.4, 1.2, 0.9, 0, 0, Math.PI * 2); ctx.fill(); }
-    }
+    bowlSprite(ctx, s.bowl.full > 0, 0.1);
     ctx.restore();
   }
 
@@ -409,10 +405,11 @@ export class RoomRenderer {
       // Patience ring
       ctx.beginPath(); ctx.arc(bx, by, 7.6, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2);
       ctx.strokeStyle = urgent ? '#ff4d6d' : '#00c2c2'; ctx.lineWidth = 1.3; ctx.stroke();
-      drawDemandIcon(ctx, d.kind, bx, by, 1);
-      if (d.kind === 'door' && d.wantOpen !== undefined) {
+      const labelled = d.kind === 'door' && d.wantOpen !== undefined;
+      drawDemandIcon(ctx, d.kind, bx, by - (labelled ? 1.5 : 0), labelled ? 0.72 : 1);
+      if (labelled) {
         ctx.fillStyle = INK; ctx.font = 'bold 2.6px "Readex Pro", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(d.wantOpen ? 'OPEN' : 'SHUT', bx, by + 5.4);
+        ctx.fillText(d.wantOpen ? 'OPEN' : 'SHUT', bx, by + 4.5);
       }
       if (d.need > 1) {
         ctx.fillStyle = INK; ctx.font = 'bold 3px "Readex Pro", sans-serif'; ctx.textAlign = 'center';

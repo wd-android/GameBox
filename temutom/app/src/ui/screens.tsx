@@ -12,6 +12,7 @@ import { rankFor, RANKS } from '../game/scoring';
 import { dayCardText, type DayCard } from '../game/reviews';
 import { dateKey, dailyShift, MODIFIERS, prettyDate } from '../game/daily';
 import { drawObject } from './art/objects';
+import { artUrl } from './art/sprites';
 import { drawCat } from './art/cat';
 import { drawDog } from './art/people';
 import { objectiveText } from './ShiftScreen';
@@ -72,7 +73,7 @@ export function Home({ save, go, playShift, playDaily }: { save: SaveData; go: (
   const dailyDone = save.daily.history[today] !== undefined;
   const mod = dailyShift(today).modifiers![0];
   return (
-    <div className="screen">
+    <div className="screen home" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,14,42,0.1) 0%, rgba(11,14,42,0.35) 34%, rgba(11,14,42,0.9) 62%), url(${artUrl('city')})` }}>
       <div className="row">
         <span className="chip"><Icon name="crown" size={14} /> {r.rank}</span>
         <span className="chip orange">★ {stars} / {TOTAL_STARS}</span>
@@ -80,7 +81,7 @@ export function Home({ save, go, playShift, playDaily }: { save: SaveData; go: (
         <button className="icon-btn" aria-label="Settings" onClick={() => go('settings')}><Icon name="cog" /></button>
       </div>
       <div className="hero" style={{ marginTop: 18, alignItems: 'center', textAlign: 'center' }}>
-        <CatPortrait size={150} />
+        <CatPortrait size={190} />
         <div className="logo">Temutom<br /><span>Staff Management</span></div>
         <div className="dim small">You are an orange cat. The humans are underperforming staff.</div>
       </div>

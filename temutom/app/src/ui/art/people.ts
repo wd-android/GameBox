@@ -1,4 +1,5 @@
 import { DOG, INK, LINE } from './palette';
+import { lit, sprite } from './sprites';
 import type { StaffProfile } from '../../content/staff';
 
 function ell(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, rot = 0) {
@@ -28,90 +29,132 @@ export interface PersonPose {
   reduceMotion: boolean;
 }
 
+/** What each of them wears under the neon. Names and behaviour stay in content/staff.ts. */
+const LOOK: Record<string, { jacket: string; quilt: string; legs: string; skin: string; hair: string; glow: string; style: 'bun' | 'crop' | 'bald' | 'curls' }> = {
+  soft: { jacket: '#c93a82', quilt: '#8f1f64', legs: '#39409c', skin: '#f5b896', hair: '#5a2440', glow: '#ff8ac8', style: 'bun' },
+  busy: { jacket: '#1f7f96', quilt: '#125268', legs: '#25245e', skin: '#a8653f', hair: '#1a1030', glow: '#35e6f5', style: 'crop' },
+  guest: { jacket: '#6d6aa8', quilt: '#47447c', legs: '#4a3560', skin: '#efb48e', hair: '#c9c8ea', glow: '#ffd84d', style: 'bald' },
+  soft2: { jacket: '#8a52e0', quilt: '#5c2fae', legs: '#2f2f70', skin: '#f7c6a4', hair: '#e6e2ff', glow: '#ff8ac8', style: 'curls' },
+};
+type Look = (typeof LOOK)[string];
+
+function trainer(ctx: CanvasRenderingContext2D, x: number, y: number, c: Look) {
+  ctx.beginPath(); ctx.moveTo(x - 2.6, y + 0.8); ctx.lineTo(x - 2.6, y - 2.2); ctx.quadraticCurveTo(x - 0.4, y - 3, x + 0.6, y - 1.6); ctx.quadraticCurveTo(x + 4, y - 1.2, x + 4, y + 0.8); ctx.closePath();
+  ctx.fillStyle = '#2b2768'; ctx.fill();
+  ctx.fillStyle = c.glow; ctx.fillRect(x - 2.6, y + 0.1, 6.6, 0.9);
+}
+function quilt(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, c: Look) {
+  rr(ctx, x, y, w, h, 3.6); ctx.fillStyle = c.jacket; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.strokeStyle = c.quilt; ctx.lineWidth = 0.6;
+  for (let q = y + 4.6; q < y + h; q += 4.2) { ctx.beginPath(); ctx.moveTo(x, q); ctx.quadraticCurveTo(x + w / 2, q + 1.4, x + w, q); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(x + w * 0.68, y); ctx.lineTo(x + w * 0.68, y + h); ctx.lineWidth = 0.9; ctx.stroke();
+  ctx.fillStyle = c.quilt; ctx.fillRect(x, y + h - 1.8, w, 1.8);
+  ctx.fillStyle = c.glow; ctx.fillRect(x + 1.6, y + 7, 2.4, 1.3); ctx.fillRect(x + 1.6, y + 8.9, 1.5, 0.6);
+  ctx.restore();
+}
+
 /**
- * Staff are drawn simply: big legs and laps, hands and ankles, a small head near the top.
+ * Staff are drawn simply: big legs and laps, hands and trainers, a small head near the top.
  * That is how he sees them. Anchor (x, y) is the feet (standing) or the seat (seated).
  */
 export function drawPerson(ctx: CanvasRenderingContext2D, x: number, y: number, prof: StaffProfile, p: PersonPose) {
-  const c = prof.colour;
+  const c = LOOK[prof.id];
   const t = p.reduceMotion ? 0 : p.t;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(p.facing, 1);
   if (p.mode === 'recoiling') ctx.rotate(-0.12 * Math.sin(Math.min(1, t * 6) * Math.PI));
-
-  if (p.seated) {
-    // Lap: thighs horizontal, shins down
-    ell(ctx, 0, 1, 10, 2.4);
-    ctx.globalAlpha = 0.2; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
-    rr(ctx, -6, -4, 15, 5.5, 2.5); fs(ctx, c.legs);
-    rr(ctx, 5.5, -1, 4.5, 12, 2); fs(ctx, c.legs);
-    ell(ctx, 8.5, 11.5, 3.4, 1.6); fs(ctx, '#2f2a28', 0.6);
-    // Torso, leaning back
-    rr(ctx, -8, -24, 9, 22, 4); fs(ctx, c.top);
-    drawHeadPerson(ctx, -3.5, -28.5, c, p, t);
-    drawArm(ctx, -2.5, -19, p, c, true);
-  } else {
-    const stride = p.walking ? Math.sin(t * 9) * 3 : 0;
-    ell(ctx, 0, 0.5, 7, 1.8);
-    ctx.globalAlpha = 0.2; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
-    // Legs and ankles (what he mostly sees)
-    rr(ctx, -4.6 + stride * 0.3, -20, 4.2, 20, 1.8); fs(ctx, c.legs);
-    rr(ctx, 0.6 - stride * 0.3, -20, 4.2, 20, 1.8); fs(ctx, c.legs);
-    ell(ctx, -2.2 + stride * 0.4, -0.6, 3, 1.4); fs(ctx, '#2f2a28', 0.6);
-    ell(ctx, 3.2 - stride * 0.4, -0.6, 3, 1.4); fs(ctx, '#2f2a28', 0.6);
-    // Torso
-    rr(ctx, -5.5, -40, 11.5, 22, 4); fs(ctx, c.top);
-    drawHeadPerson(ctx, 0.4, -44.5, c, p, t);
-    drawArm(ctx, 3, -36, p, c, false);
+  ctx.fillStyle = 'rgba(5,3,20,0.45)';
+  if (p.seated) ell(ctx, 1, 12, 10, 2.2); else ell(ctx, 0, 0.6, 8, 1.9);
+  ctx.fill();
+  const seat = p.seated;
+  const shoulder: [number, number] = seat ? [-2.5, -19] : [2, -35.5];
+  const hand = handAt(shoulder, p, seat);
+  // The box has to hold the longest reach
+  const l = Math.min(-12, hand[0] - 5), r = Math.max(14, hand[0] + 5), top = Math.min(-54, hand[1] - 10), bot = Math.max(15, hand[1] + 5);
+  lit(ctx, [l, top, r - l, bot - top], (q) => {
+    if (seat) {
+      rr(q, 5.2, -2, 5.2, 13, 2); q.fillStyle = c.legs; q.fill();
+      trainer(q, 7.6, 11.4, c);
+      rr(q, -7, -4.4, 17.4, 6.4, 3); q.fillStyle = c.legs; q.fill();
+      quilt(q, -8.4, -24, 10, 22, c);
+      drawHeadPerson(q, -3.4, -29, c, p, t);
+    } else {
+      const stride = p.walking ? Math.sin(t * 9) * 3 : 0;
+      q.lineCap = 'round'; q.strokeStyle = c.legs; q.lineWidth = 4.8;
+      for (const [hx, f] of [[2.6, -stride], [-2.6, stride]]) {
+        q.beginPath(); q.moveTo(hx, -20); q.lineTo(hx + f * 0.3, -10); q.lineTo(hx + f, -4); q.stroke();
+        q.fillStyle = c.skin; q.fillRect(hx + f - 1.5, -4.4, 3, 2.6);
+        trainer(q, hx + f, -0.6, c);
+      }
+      quilt(q, -6, -40, 12.4, 22.5, c);
+      drawHeadPerson(q, 0.4, -45, c, p, t);
+    }
+    drawArm(q, shoulder, hand, p, c);
+  });
+  // A hand he may smack: ringed, outside the lighting so that it stays bright
+  if (p.highlightHand) {
+    ell(ctx, hand[0], hand[1], 4.6, 4.6);
+    ctx.fillStyle = 'rgba(0,245,245,0.12)'; ctx.fill();
+    ctx.lineWidth = 0.8; ctx.strokeStyle = '#00f5f5'; ctx.stroke();
   }
   ctx.restore();
 }
 
-function drawHeadPerson(ctx: CanvasRenderingContext2D, hx: number, hy: number, c: StaffProfile['colour'], p: PersonPose, t: number) {
-  ell(ctx, hx, hy, 4.4, 4.8); fs(ctx, c.skin);
-  // Hair
-  ctx.beginPath();
-  ctx.ellipse(hx - 0.4, hy - 2.2, 4.6, 3.2, 0, Math.PI, Math.PI * 2);
-  ctx.fillStyle = c.hair; ctx.fill(); ctx.lineWidth = LINE; ctx.strokeStyle = INK; ctx.stroke();
+function drawHeadPerson(ctx: CanvasRenderingContext2D, hx: number, hy: number, c: Look, p: PersonPose, t: number) {
+  const hair = (x: number, y: number, a: number, b: number) => { ell(ctx, hx + x, hy + y, a, b); ctx.fillStyle = c.hair; ctx.fill(); };
+  if (c.style === 'bun') { hair(-3, -5.4, 2.4, 2.2); hair(-1.2, -0.6, 4.7, 5); }
+  if (c.style === 'curls') for (const [a, b] of [[-3.8, 1.6], [-4.4, -1.4], [-3, -4], [-0.2, -5], [2.6, -4.4]]) hair(a, b, 2.5, 2.4);
+  ctx.fillStyle = c.skin;
+  ctx.fillRect(hx - 1.8, hy + 2.6, 3, 3.6); // neck
+  ell(ctx, hx - 3.6, hy + 0.4, 1, 1.3); ctx.fill();
+  // An angular jaw, chin forward
+  ctx.beginPath(); ctx.moveTo(hx - 3.8, hy - 2.6); ctx.quadraticCurveTo(hx - 3, hy - 5, hx + 0.6, hy - 5); ctx.quadraticCurveTo(hx + 4.4, hy - 4.6, hx + 4.4, hy - 0.6); ctx.lineTo(hx + 4, hy + 2.6); ctx.lineTo(hx + 1.8, hy + 4.8); ctx.quadraticCurveTo(hx - 2.8, hy + 4.4, hx - 3.8, hy + 0.6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = c.hair;
+  if (c.style === 'bald') {
+    ctx.beginPath(); ctx.ellipse(hx - 3.2, hy + 0.2, 1.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(hx + 2.4, hy + 1.7, 2.1, 0.8, 0, 0, Math.PI * 2); ctx.fill(); // the moustache
+  } else {
+    ctx.beginPath(); ctx.moveTo(hx - 4.6, hy + 0.4); ctx.quadraticCurveTo(hx - 5, hy - 6, hx + 0.4, hy - 6); ctx.quadraticCurveTo(hx + 4.8, hy - 5.8, hx + 4.7, hy - 2.2);
+    if (c.style === 'crop') ctx.lineTo(hx + 1, hy - 3.2); else { ctx.lineTo(hx + 2.4, hy - 1.9); ctx.lineTo(hx + 1.2, hy - 2.4); }
+    ctx.lineTo(hx - 2, hy - 2); ctx.lineTo(hx - 2.8, hy + 0.6); ctx.closePath(); ctx.fill();
+  }
   // Eyes: looking at him when attending
   ctx.fillStyle = INK;
-  const look = p.mode === 'attending' || p.mode === 'asking' || p.mode === 'stroking' || p.mode === 'holding' || p.mode === 'evicting' ? 1.2 : 0.4;
+  const look = p.mode === 'attending' || p.mode === 'asking' || p.mode === 'stroking' || p.mode === 'holding' || p.mode === 'evicting' ? 1.1 : 0.4;
   const blink = Math.sin(t * 0.9) > 0.97 ? 0.2 : 1;
-  ell(ctx, hx + look, hy, 0.5, 0.7 * blink); ctx.fill();
-  ell(ctx, hx + look + 2.2, hy, 0.5, 0.7 * blink); ctx.fill();
+  ell(ctx, hx + look, hy - 0.2, 0.55, 0.85 * blink); ctx.fill();
+  ell(ctx, hx + look + 2.4, hy - 0.2, 0.55, 0.85 * blink); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 0.45; ctx.lineCap = 'round';
+  const up = p.mode === 'recoiling' ? -0.7 : 0;
+  ctx.beginPath(); ctx.moveTo(hx + look - 0.8, hy - 1.6 + up); ctx.lineTo(hx + look + 0.6, hy - 1.7 + up); ctx.moveTo(hx + look + 1.8, hy - 1.7 + up); ctx.lineTo(hx + look + 3, hy - 1.5 + up); ctx.stroke();
   // Mouth
-  ctx.strokeStyle = INK; ctx.lineWidth = 0.5;
+  ctx.lineWidth = 0.5;
   ctx.beginPath();
-  if (p.mode === 'recoiling') { ell(ctx, hx + 2, hy + 2.6, 0.8, 1); ctx.stroke(); }
-  else if (p.mode === 'asking') { ell(ctx, hx + 2, hy + 2.4, 0.7, 0.6 + Math.abs(Math.sin(t * 10)) * 0.5); ctx.stroke(); }
-  else { ctx.moveTo(hx + 1, hy + 2.4); ctx.quadraticCurveTo(hx + 2, hy + (p.mode === 'stroking' ? 3.4 : 2.8), hx + 3, hy + 2.4); ctx.stroke(); }
+  if (p.mode === 'recoiling') { ell(ctx, hx + 2, hy + 2.7, 0.8, 1); ctx.fill(); }
+  else if (p.mode === 'asking') { ell(ctx, hx + 2, hy + 2.6, 0.7, 0.4 + Math.abs(Math.sin(t * 10)) * 0.5); ctx.fill(); }
+  else if (c.style !== 'bald') { ctx.moveTo(hx + 1, hy + 2.5); ctx.quadraticCurveTo(hx + 2, hy + (p.mode === 'stroking' ? 3.6 : 2.8), hx + 3, hy + 2.4); ctx.stroke(); }
 }
 
-function drawArm(ctx: CanvasRenderingContext2D, sx: number, sy: number, p: PersonPose, c: StaffProfile['colour'], seated: boolean) {
-  let hx = sx + 3, hy = sy + 12;
-  if (p.reach) { hx = p.reach.x * p.facing; hy = p.reach.y; }
-  else if (p.task === 'phone' || p.task === 'read') { hx = sx + 5; hy = sy + 4; }
-  else if (p.task === 'work') { hx = sx + 9; hy = sy + 6; }
-  else if (p.task === 'cook' || p.task === 'tidy') { hx = sx + 8 + Math.sin(p.t * 5) * 1.5; hy = sy + 5; }
-  if (seated && !p.reach && !p.task) { hx = sx + 6; hy = sy + 11; }
-  ctx.beginPath();
-  ctx.moveTo(sx, sy);
-  ctx.quadraticCurveTo((sx + hx) / 2 + 2, (sy + hy) / 2 + 2, hx, hy);
-  ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.stroke();
-  ctx.lineWidth = 2.2; ctx.strokeStyle = c.top; ctx.stroke();
-  // Hand
-  if (p.highlightHand) {
-    ell(ctx, hx, hy, 4.4, 4.4);
-    ctx.fillStyle = 'rgba(0,245,245,0.35)';
-    ctx.fill();
-    ctx.lineWidth = 0.7; ctx.strokeStyle = '#00f5f5'; ctx.stroke();
-  }
-  ell(ctx, hx, hy, 2, 1.7); fs(ctx, c.skin, 0.7);
-  if (p.task === 'phone' && !p.reach) { rr(ctx, hx - 1, hy - 3.2, 2.2, 3.6, 0.5); fs(ctx, '#222', 0.4); }
+function handAt([sx, sy]: [number, number], p: PersonPose, seated: boolean): [number, number] {
+  if (p.reach) return [p.reach.x * p.facing, p.reach.y];
+  if (p.task === 'phone' || p.task === 'read') return [sx + 6, sy + 5];
+  if (p.task === 'work') return [sx + 9, sy + 6];
+  if (p.task === 'cook' || p.task === 'tidy') return [sx + 8 + Math.sin(p.t * 5) * 1.5, sy + 5];
+  if (seated) return [sx + 6, sy + 11];
+  return [sx + 2.5, sy + 14];
+}
+
+function drawArm(ctx: CanvasRenderingContext2D, [sx, sy]: [number, number], [hx, hy]: [number, number], p: PersonPose, c: Look) {
+  const curve = () => { ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + hx) / 2 + 2, (sy + hy) / 2 + 2, hx, hy); };
+  ctx.lineCap = 'round';
+  curve(); ctx.lineWidth = 4.6; ctx.strokeStyle = c.quilt; ctx.stroke();
+  curve(); ctx.lineWidth = 3.8; ctx.strokeStyle = c.jacket; ctx.stroke();
+  ell(ctx, hx, hy, 2.1, 1.8); ctx.fillStyle = c.skin; ctx.fill();
+  if (p.task === 'phone' && !p.reach) { rr(ctx, hx - 1, hy - 3.6, 2.4, 4, 0.5); ctx.fillStyle = INK; ctx.fill(); ctx.fillStyle = '#8df3ff'; ctx.fillRect(hx - 0.6, hy - 3.1, 1.6, 2.8); }
   if (p.sprayBottle) {
-    rr(ctx, hx - 1.4, hy - 6, 2.8, 5, 0.8); fs(ctx, '#5fd0ff', 0.5);
-    rr(ctx, hx - 0.8, hy - 8, 2.4, 2, 0.4); fs(ctx, '#ffffff', 0.4);
+    rr(ctx, hx - 1.6, hy - 6, 3.2, 5.4, 0.8); ctx.fillStyle = '#35e6f5'; ctx.fill();
+    rr(ctx, hx - 1, hy - 8.4, 3.4, 2.4, 0.4); ctx.fillStyle = '#ff3d9a'; ctx.fill();
   }
 }
 
@@ -132,9 +175,12 @@ export function drawDog(ctx: CanvasRenderingContext2D, x: number, y: number, p: 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(p.facing, 1);
-  ell(ctx, 0, 0.5, 13, 2.4);
-  ctx.globalAlpha = 0.22; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
+  ell(ctx, 0, 0.5, 14, 2.4); ctx.fillStyle = 'rgba(5,3,20,0.45)'; ctx.fill();
+  lit(ctx, [-30, -38, 60, 44], (q) => drawDogBody(q, p, t));
+  ctx.restore();
+}
 
+function drawDogBody(ctx: CanvasRenderingContext2D, p: DogPose, t: number) {
   if (p.mode === 'sprawl') {
     // Flat out, legs everywhere, tail thumping
     const thump = Math.sin(t * 5) * 0.3;
@@ -143,7 +189,6 @@ export function drawDog(ctx: CanvasRenderingContext2D, x: number, y: number, p: 
     ell(ctx, 10, -2, 4.2, 2); fs(ctx, DOG.tan, 0.6);
     for (const lx of [-10, -4, 4, 9]) { rr(ctx, lx, -2, 6, 2.4, 1.2); fs(ctx, DOG.coat, 0.6); ell(ctx, lx + 6, -0.8, 1.5, 1.1); fs(ctx, DOG.tan, 0.5); }
     drawDogHead(ctx, 15, -6, t, 0.25, p.mode);
-    ctx.restore();
     return;
   }
   const gait = p.walking ? Math.sin(t * 12) : 0;
@@ -177,7 +222,6 @@ export function drawDog(ctx: CanvasRenderingContext2D, x: number, y: number, p: 
   rr(ctx, 9.5, -20, 4, 2, 0.8); fs(ctx, DOG.collar, 0.5);
   const tilt = p.mode === 'tilt' ? 0.45 : p.mode === 'dazed' ? Math.sin(t * 4) * 0.2 : Math.sin(t * 1.5) * 0.05;
   drawDogHead(ctx, 13, -23, t, tilt, p.mode);
-  ctx.restore();
 }
 
 function drawTail(ctx: CanvasRenderingContext2D, x: number, y: number, wag: number, _t: number, len: number) {
@@ -243,21 +287,16 @@ function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
   ctx.fill();
 }
 
-/** The Hoover: upright, red, loud */
+/** The Hoover: upright, red, loud, and permanently cross */
 export function drawHoover(ctx: CanvasRenderingContext2D, x: number, y: number, running: boolean, t: number) {
   ctx.save();
   const shake = running ? Math.sin(t * 60) * 0.35 : 0;
   ctx.translate(x + shake, y);
-  ell(ctx, 0, 0.5, 7, 1.6); ctx.globalAlpha = 0.2; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
-  rr(ctx, -6, -3, 12, 3.4, 1.4); fs(ctx, '#444');
-  rr(ctx, -3.5, -16, 7, 13, 3); fs(ctx, '#e53935');
-  rr(ctx, -2, -13, 4, 6, 1.6); fs(ctx, '#ff8a80', 0.5);
-  ctx.beginPath(); ctx.moveTo(1, -16); ctx.lineTo(3, -30);
-  ctx.lineWidth = 1.8; ctx.strokeStyle = INK; ctx.stroke();
-  rr(ctx, 1, -32, 5, 2.4, 1); fs(ctx, '#333', 0.6);
+  ell(ctx, 0, 0.5, 8, 1.8); ctx.fillStyle = 'rgba(5,3,20,0.45)'; ctx.fill();
   // Cable
   ctx.beginPath(); ctx.moveTo(-3, -6); ctx.quadraticCurveTo(-12, -2, -18, 0);
-  ctx.lineWidth = 0.6; ctx.strokeStyle = '#222'; ctx.stroke();
+  ctx.lineWidth = 0.6; ctx.strokeStyle = '#ff8ac8'; ctx.stroke();
+  sprite(ctx, 'hoover', -8, -33, 16, 35);
   if (running) {
     ctx.strokeStyle = 'rgba(255,255,255,0.75)';
     ctx.lineWidth = 0.6;
