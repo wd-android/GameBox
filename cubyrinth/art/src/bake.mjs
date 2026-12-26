@@ -1,11 +1,13 @@
-// node cubyrinth/art/src/bake.mjs [layers|hero]  ->  app/src/assets/art, poster, icons and splash screens. See ../README.md
+// node cubyrinth/art/src/bake.mjs [layers|hero|sierra]  ->  app/src/assets/art, poster, icons and splash screens. See ../README.md
 import fs from 'fs';import os from 'os';import path from 'path';import {fileURLToPath,pathToFileURL} from 'url';import {execFileSync} from 'child_process';import {createRequire} from 'module';
-import * as S from './scene.mjs';import {renderer,browser} from './render.mjs';
+import * as S from './scene.mjs';import {LAYERS} from './sierra.mjs';import {renderer,browser} from './render.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),app=path.resolve(here,'../../app'),out=`${app}/src/assets/art`,mk=path.resolve(here,'../marketing'),only=process.argv[2],tmp=fs.mkdtempSync(path.join(os.tmpdir(),'cuby-')),jobs=[];
 for(const d of [out,mk])fs.mkdirSync(d,{recursive:true});
 const R=await renderer(3),add=(n,q=86)=>jobs.push([`${tmp}/${n}.png`,`${out}/${n}.webp`,q]);
-if(only!='hero')await Promise.all(['sunset','night'].flatMap(k=>['sky','city','palms'].map(l=>{add(`${k}-${l}`,l=='sky'?82:86);return R.png(S.svg(S.W,S.H,S[l](k)),S.W,S.H,`${tmp}/${k}-${l}.png`)})));
-if(only!='layers'){ // the cube itself is photographed with the game's own renderer
+// an alternative backdrop, not yet used by the game: kept beside the source so that the app does not carry it
+if(!only||only=='sierra'){const alt=path.resolve(here,'../backdrops');fs.mkdirSync(alt,{recursive:true});await Promise.all([...Object.entries(LAYERS).map(([l,draw])=>{jobs.push([`${tmp}/sierra-${l}.png`,`${alt}/sierra-${l}.webp`,l=='sky'?84:86]);return R.png(S.svg(S.W,S.H,draw()),S.W,S.H,`${tmp}/sierra-${l}.png`)}),R.png(S.svg(S.W,S.H,Object.values(LAYERS).map(d=>d()).join('')),S.W,S.H,`${alt}/sierra.png`)])}
+if(!['hero','sierra'].includes(only))await Promise.all(['sunset','night'].flatMap(k=>['sky','city','palms'].map(l=>{add(`${k}-${l}`,l=='sky'?82:86);return R.png(S.svg(S.W,S.H,S[l](k)),S.W,S.H,`${tmp}/${k}-${l}.png`)})));
+if(!['layers','sierra'].includes(only)){ // the cube itself is photographed with the game's own renderer
  const {createServer}=await import(pathToFileURL(createRequire(app+'/').resolve('vite')).href.replace(/index\.cjs$/,'dist/node/index.js'));
  const srv=await createServer({root:app,configFile:app+'/vite.config.ts',server:{port:5290},logLevel:'error'});await srv.listen();const b=await browser(),p=await b.newPage();await p.goto('http://localhost:5290/');
  const cube=(o)=>p.evaluate(async o=>{const {CubeView}=await import('/src/render/cubeView.ts'),{codeCube}=await import('/src/game/levels.ts'),{BallSim}=await import('/src/physics/sim.ts'),{BALLS}=await import('/src/config/tuning.ts');
